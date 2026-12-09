@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::index
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:138
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:139
 * @route '/admin/voucher'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::index
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:138
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:139
 * @route '/admin/voucher'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::index
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:138
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:139
 * @route '/admin/voucher'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::index
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:138
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:139
 * @route '/admin/voucher'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::index
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:138
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:139
 * @route '/admin/voucher'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::index
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:138
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:139
 * @route '/admin/voucher'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::index
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:138
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:139
 * @route '/admin/voucher'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::create
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:166
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:220
 * @route '/admin/voucher/create'
 */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::create
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:166
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:220
 * @route '/admin/voucher/create'
 */
 create.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::create
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:166
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:220
 * @route '/admin/voucher/create'
 */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -116,7 +116,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::create
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:166
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:220
 * @route '/admin/voucher/create'
 */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -126,7 +126,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::create
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:166
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:220
 * @route '/admin/voucher/create'
 */
 const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -136,7 +136,7 @@ const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::create
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:166
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:220
 * @route '/admin/voucher/create'
 */
 createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -146,7 +146,7 @@ createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::create
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:166
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:220
 * @route '/admin/voucher/create'
 */
 createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ create.form = createForm
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::store
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:171
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:225
 * @route '/admin/voucher'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -178,7 +178,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::store
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:171
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:225
 * @route '/admin/voucher'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -187,7 +187,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::store
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:171
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:225
 * @route '/admin/voucher'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -197,7 +197,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::store
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:171
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:225
 * @route '/admin/voucher'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +207,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::store
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:171
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:225
 * @route '/admin/voucher'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -218,8 +218,113 @@ storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 store.form = storeForm
 
 /**
+* @see \App\Http\Controllers\Admin\VoucherAdminController::usages
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:170
+* @route '/admin/voucher/{voucher}/usages'
+*/
+export const usages = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: usages.url(args, options),
+    method: 'get',
+})
+
+usages.definition = {
+    methods: ["get","head"],
+    url: '/admin/voucher/{voucher}/usages',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Admin\VoucherAdminController::usages
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:170
+* @route '/admin/voucher/{voucher}/usages'
+*/
+usages.url = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { voucher: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { voucher: args.id }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            voucher: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        voucher: typeof args.voucher === 'object'
+        ? args.voucher.id
+        : args.voucher,
+    }
+
+    return usages.definition.url
+            .replace('{voucher}', parsedArgs.voucher.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Admin\VoucherAdminController::usages
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:170
+* @route '/admin/voucher/{voucher}/usages'
+*/
+usages.get = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: usages.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\VoucherAdminController::usages
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:170
+* @route '/admin/voucher/{voucher}/usages'
+*/
+usages.head = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: usages.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\VoucherAdminController::usages
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:170
+* @route '/admin/voucher/{voucher}/usages'
+*/
+const usagesForm = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: usages.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\VoucherAdminController::usages
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:170
+* @route '/admin/voucher/{voucher}/usages'
+*/
+usagesForm.get = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: usages.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\VoucherAdminController::usages
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:170
+* @route '/admin/voucher/{voucher}/usages'
+*/
+usagesForm.head = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: usages.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+usages.form = usagesForm
+
+/**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::edit
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:183
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:237
 * @route '/admin/voucher/{voucher}/edit'
 */
 export const edit = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -234,7 +339,7 @@ edit.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::edit
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:183
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:237
 * @route '/admin/voucher/{voucher}/edit'
 */
 edit.url = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -267,7 +372,7 @@ edit.url = (args: { voucher: number | { id: number } } | [voucher: number | { id
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::edit
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:183
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:237
 * @route '/admin/voucher/{voucher}/edit'
 */
 edit.get = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -277,7 +382,7 @@ edit.get = (args: { voucher: number | { id: number } } | [voucher: number | { id
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::edit
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:183
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:237
 * @route '/admin/voucher/{voucher}/edit'
 */
 edit.head = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -287,7 +392,7 @@ edit.head = (args: { voucher: number | { id: number } } | [voucher: number | { i
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::edit
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:183
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:237
 * @route '/admin/voucher/{voucher}/edit'
 */
 const editForm = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -297,7 +402,7 @@ const editForm = (args: { voucher: number | { id: number } } | [voucher: number 
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::edit
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:183
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:237
 * @route '/admin/voucher/{voucher}/edit'
 */
 editForm.get = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -307,7 +412,7 @@ editForm.get = (args: { voucher: number | { id: number } } | [voucher: number | 
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::edit
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:183
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:237
 * @route '/admin/voucher/{voucher}/edit'
 */
 editForm.head = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -324,7 +429,7 @@ edit.form = editForm
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::update
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:207
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:261
 * @route '/admin/voucher/{voucher}'
 */
 export const update = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -339,7 +444,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::update
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:207
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:261
 * @route '/admin/voucher/{voucher}'
 */
 update.url = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -372,7 +477,7 @@ update.url = (args: { voucher: number | { id: number } } | [voucher: number | { 
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::update
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:207
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:261
 * @route '/admin/voucher/{voucher}'
 */
 update.put = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -382,7 +487,7 @@ update.put = (args: { voucher: number | { id: number } } | [voucher: number | { 
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::update
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:207
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:261
 * @route '/admin/voucher/{voucher}'
 */
 const updateForm = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -397,7 +502,7 @@ const updateForm = (args: { voucher: number | { id: number } } | [voucher: numbe
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::update
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:207
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:261
 * @route '/admin/voucher/{voucher}'
 */
 updateForm.put = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -414,7 +519,7 @@ update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::toggleActive
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:237
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:291
 * @route '/admin/voucher/{voucher}/toggle-active'
 */
 export const toggleActive = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -429,7 +534,7 @@ toggleActive.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::toggleActive
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:237
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:291
 * @route '/admin/voucher/{voucher}/toggle-active'
 */
 toggleActive.url = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -462,7 +567,7 @@ toggleActive.url = (args: { voucher: number | { id: number } } | [voucher: numbe
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::toggleActive
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:237
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:291
 * @route '/admin/voucher/{voucher}/toggle-active'
 */
 toggleActive.put = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -472,7 +577,7 @@ toggleActive.put = (args: { voucher: number | { id: number } } | [voucher: numbe
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::toggleActive
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:237
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:291
 * @route '/admin/voucher/{voucher}/toggle-active'
 */
 const toggleActiveForm = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -487,7 +592,7 @@ const toggleActiveForm = (args: { voucher: number | { id: number } } | [voucher:
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::toggleActive
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:237
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:291
 * @route '/admin/voucher/{voucher}/toggle-active'
 */
 toggleActiveForm.put = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -504,7 +609,7 @@ toggleActive.form = toggleActiveForm
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::destroy
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:221
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:275
 * @route '/admin/voucher/{voucher}'
 */
 export const destroy = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -519,7 +624,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::destroy
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:221
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:275
 * @route '/admin/voucher/{voucher}'
 */
 destroy.url = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -552,7 +657,7 @@ destroy.url = (args: { voucher: number | { id: number } } | [voucher: number | {
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::destroy
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:221
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:275
 * @route '/admin/voucher/{voucher}'
 */
 destroy.delete = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -562,7 +667,7 @@ destroy.delete = (args: { voucher: number | { id: number } } | [voucher: number 
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::destroy
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:221
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:275
 * @route '/admin/voucher/{voucher}'
 */
 const destroyForm = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -577,7 +682,7 @@ const destroyForm = (args: { voucher: number | { id: number } } | [voucher: numb
 
 /**
 * @see \App\Http\Controllers\Admin\VoucherAdminController::destroy
-* @see app/Http/Controllers/Admin/VoucherAdminController.php:221
+* @see app/Http/Controllers/Admin/VoucherAdminController.php:275
 * @route '/admin/voucher/{voucher}'
 */
 destroyForm.delete = (args: { voucher: number | { id: number } } | [voucher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -596,6 +701,7 @@ const voucher = {
     index: Object.assign(index, index),
     create: Object.assign(create, create),
     store: Object.assign(store, store),
+    usages: Object.assign(usages, usages),
     edit: Object.assign(edit, edit),
     update: Object.assign(update, update),
     toggleActive: Object.assign(toggleActive, toggleActive),

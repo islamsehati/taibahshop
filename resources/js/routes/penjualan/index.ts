@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\PenjualanController::index
-* @see app/Http/Controllers/PenjualanController.php:278
+* @see app/Http/Controllers/PenjualanController.php:279
 * @route '/penjualan'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\PenjualanController::index
-* @see app/Http/Controllers/PenjualanController.php:278
+* @see app/Http/Controllers/PenjualanController.php:279
 * @route '/penjualan'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\PenjualanController::index
-* @see app/Http/Controllers/PenjualanController.php:278
+* @see app/Http/Controllers/PenjualanController.php:279
 * @route '/penjualan'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\PenjualanController::index
-* @see app/Http/Controllers/PenjualanController.php:278
+* @see app/Http/Controllers/PenjualanController.php:279
 * @route '/penjualan'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\PenjualanController::index
-* @see app/Http/Controllers/PenjualanController.php:278
+* @see app/Http/Controllers/PenjualanController.php:279
 * @route '/penjualan'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\PenjualanController::index
-* @see app/Http/Controllers/PenjualanController.php:278
+* @see app/Http/Controllers/PenjualanController.php:279
 * @route '/penjualan'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\PenjualanController::index
-* @see app/Http/Controllers/PenjualanController.php:278
+* @see app/Http/Controllers/PenjualanController.php:279
 * @route '/penjualan'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\PenjualanController::create
-* @see app/Http/Controllers/PenjualanController.php:29
+* @see app/Http/Controllers/PenjualanController.php:30
 * @route '/penjualan/buat/baru'
 */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\PenjualanController::create
-* @see app/Http/Controllers/PenjualanController.php:29
+* @see app/Http/Controllers/PenjualanController.php:30
 * @route '/penjualan/buat/baru'
 */
 create.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\PenjualanController::create
-* @see app/Http/Controllers/PenjualanController.php:29
+* @see app/Http/Controllers/PenjualanController.php:30
 * @route '/penjualan/buat/baru'
 */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -116,7 +116,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\PenjualanController::create
-* @see app/Http/Controllers/PenjualanController.php:29
+* @see app/Http/Controllers/PenjualanController.php:30
 * @route '/penjualan/buat/baru'
 */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -126,7 +126,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\PenjualanController::create
-* @see app/Http/Controllers/PenjualanController.php:29
+* @see app/Http/Controllers/PenjualanController.php:30
 * @route '/penjualan/buat/baru'
 */
 const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -136,7 +136,7 @@ const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\PenjualanController::create
-* @see app/Http/Controllers/PenjualanController.php:29
+* @see app/Http/Controllers/PenjualanController.php:30
 * @route '/penjualan/buat/baru'
 */
 createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -146,7 +146,7 @@ createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\PenjualanController::create
-* @see app/Http/Controllers/PenjualanController.php:29
+* @see app/Http/Controllers/PenjualanController.php:30
 * @route '/penjualan/buat/baru'
 */
 createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ create.form = createForm
 
 /**
 * @see \App\Http\Controllers\PenjualanController::store
-* @see app/Http/Controllers/PenjualanController.php:38
+* @see app/Http/Controllers/PenjualanController.php:39
 * @route '/penjualan/store'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -178,7 +178,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\PenjualanController::store
-* @see app/Http/Controllers/PenjualanController.php:38
+* @see app/Http/Controllers/PenjualanController.php:39
 * @route '/penjualan/store'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -187,7 +187,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\PenjualanController::store
-* @see app/Http/Controllers/PenjualanController.php:38
+* @see app/Http/Controllers/PenjualanController.php:39
 * @route '/penjualan/store'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -197,7 +197,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\PenjualanController::store
-* @see app/Http/Controllers/PenjualanController.php:38
+* @see app/Http/Controllers/PenjualanController.php:39
 * @route '/penjualan/store'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +207,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\PenjualanController::store
-* @see app/Http/Controllers/PenjualanController.php:38
+* @see app/Http/Controllers/PenjualanController.php:39
 * @route '/penjualan/store'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -219,7 +219,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\PenjualanController::print
-* @see app/Http/Controllers/PenjualanController.php:1495
+* @see app/Http/Controllers/PenjualanController.php:1543
 * @route '/penjualan/{order}/print'
 */
 export const print = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -234,7 +234,7 @@ print.definition = {
 
 /**
 * @see \App\Http\Controllers\PenjualanController::print
-* @see app/Http/Controllers/PenjualanController.php:1495
+* @see app/Http/Controllers/PenjualanController.php:1543
 * @route '/penjualan/{order}/print'
 */
 print.url = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -267,7 +267,7 @@ print.url = (args: { order: number | { id: number } } | [order: number | { id: n
 
 /**
 * @see \App\Http\Controllers\PenjualanController::print
-* @see app/Http/Controllers/PenjualanController.php:1495
+* @see app/Http/Controllers/PenjualanController.php:1543
 * @route '/penjualan/{order}/print'
 */
 print.get = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -277,7 +277,7 @@ print.get = (args: { order: number | { id: number } } | [order: number | { id: n
 
 /**
 * @see \App\Http\Controllers\PenjualanController::print
-* @see app/Http/Controllers/PenjualanController.php:1495
+* @see app/Http/Controllers/PenjualanController.php:1543
 * @route '/penjualan/{order}/print'
 */
 print.head = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -287,7 +287,7 @@ print.head = (args: { order: number | { id: number } } | [order: number | { id: 
 
 /**
 * @see \App\Http\Controllers\PenjualanController::print
-* @see app/Http/Controllers/PenjualanController.php:1495
+* @see app/Http/Controllers/PenjualanController.php:1543
 * @route '/penjualan/{order}/print'
 */
 const printForm = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -297,7 +297,7 @@ const printForm = (args: { order: number | { id: number } } | [order: number | {
 
 /**
 * @see \App\Http\Controllers\PenjualanController::print
-* @see app/Http/Controllers/PenjualanController.php:1495
+* @see app/Http/Controllers/PenjualanController.php:1543
 * @route '/penjualan/{order}/print'
 */
 printForm.get = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -307,7 +307,7 @@ printForm.get = (args: { order: number | { id: number } } | [order: number | { i
 
 /**
 * @see \App\Http\Controllers\PenjualanController::print
-* @see app/Http/Controllers/PenjualanController.php:1495
+* @see app/Http/Controllers/PenjualanController.php:1543
 * @route '/penjualan/{order}/print'
 */
 printForm.head = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -324,7 +324,7 @@ print.form = printForm
 
 /**
 * @see \App\Http\Controllers\PenjualanController::show
-* @see app/Http/Controllers/PenjualanController.php:365
+* @see app/Http/Controllers/PenjualanController.php:366
 * @route '/penjualan/{order}'
 */
 export const show = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -339,7 +339,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\PenjualanController::show
-* @see app/Http/Controllers/PenjualanController.php:365
+* @see app/Http/Controllers/PenjualanController.php:366
 * @route '/penjualan/{order}'
 */
 show.url = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -372,7 +372,7 @@ show.url = (args: { order: number | { id: number } } | [order: number | { id: nu
 
 /**
 * @see \App\Http\Controllers\PenjualanController::show
-* @see app/Http/Controllers/PenjualanController.php:365
+* @see app/Http/Controllers/PenjualanController.php:366
 * @route '/penjualan/{order}'
 */
 show.get = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -382,7 +382,7 @@ show.get = (args: { order: number | { id: number } } | [order: number | { id: nu
 
 /**
 * @see \App\Http\Controllers\PenjualanController::show
-* @see app/Http/Controllers/PenjualanController.php:365
+* @see app/Http/Controllers/PenjualanController.php:366
 * @route '/penjualan/{order}'
 */
 show.head = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -392,7 +392,7 @@ show.head = (args: { order: number | { id: number } } | [order: number | { id: n
 
 /**
 * @see \App\Http\Controllers\PenjualanController::show
-* @see app/Http/Controllers/PenjualanController.php:365
+* @see app/Http/Controllers/PenjualanController.php:366
 * @route '/penjualan/{order}'
 */
 const showForm = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -402,7 +402,7 @@ const showForm = (args: { order: number | { id: number } } | [order: number | { 
 
 /**
 * @see \App\Http\Controllers\PenjualanController::show
-* @see app/Http/Controllers/PenjualanController.php:365
+* @see app/Http/Controllers/PenjualanController.php:366
 * @route '/penjualan/{order}'
 */
 showForm.get = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -412,7 +412,7 @@ showForm.get = (args: { order: number | { id: number } } | [order: number | { id
 
 /**
 * @see \App\Http\Controllers\PenjualanController::show
-* @see app/Http/Controllers/PenjualanController.php:365
+* @see app/Http/Controllers/PenjualanController.php:366
 * @route '/penjualan/{order}'
 */
 showForm.head = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -429,7 +429,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\PenjualanController::destroy
-* @see app/Http/Controllers/PenjualanController.php:148
+* @see app/Http/Controllers/PenjualanController.php:149
 * @route '/penjualan/{order}'
 */
 export const destroy = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -444,7 +444,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\PenjualanController::destroy
-* @see app/Http/Controllers/PenjualanController.php:148
+* @see app/Http/Controllers/PenjualanController.php:149
 * @route '/penjualan/{order}'
 */
 destroy.url = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -477,7 +477,7 @@ destroy.url = (args: { order: number | { id: number } } | [order: number | { id:
 
 /**
 * @see \App\Http\Controllers\PenjualanController::destroy
-* @see app/Http/Controllers/PenjualanController.php:148
+* @see app/Http/Controllers/PenjualanController.php:149
 * @route '/penjualan/{order}'
 */
 destroy.delete = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -487,7 +487,7 @@ destroy.delete = (args: { order: number | { id: number } } | [order: number | { 
 
 /**
 * @see \App\Http\Controllers\PenjualanController::destroy
-* @see app/Http/Controllers/PenjualanController.php:148
+* @see app/Http/Controllers/PenjualanController.php:149
 * @route '/penjualan/{order}'
 */
 const destroyForm = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -502,7 +502,7 @@ const destroyForm = (args: { order: number | { id: number } } | [order: number |
 
 /**
 * @see \App\Http\Controllers\PenjualanController::destroy
-* @see app/Http/Controllers/PenjualanController.php:148
+* @see app/Http/Controllers/PenjualanController.php:149
 * @route '/penjualan/{order}'
 */
 destroyForm.delete = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

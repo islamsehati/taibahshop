@@ -12,6 +12,7 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Voucher;
+use App\Models\VoucherUsage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -111,26 +112,28 @@ class POSController extends Controller
             'voucher_code' => 'nullable|string|max:50',
         ]);
 
-        // 🎟️ Voucher dihitung di server, bukan dari angka di browser.
-        $voucher = null;
-        $voucherDiscount = 0.0;
-
-        if (! empty($payload['voucher_code'])) {
-            $voucher = Voucher::requireUsable(
-                $payload['voucher_code'],
-                (float) $payload['sub_total'],
-                Auth::user()->branch_id
-            );
-            $voucherDiscount = $voucher->calculateDiscount((float) $payload['sub_total']);
-        }
-
-        $totalDiscount = (float) $payload['discount'] + $voucherDiscount;
-        $grandTotal = (float) $payload['sub_total'] - $totalDiscount
-            + (float) $payload['charge'] + (float) $payload['tax'];
-        $changeAmount = (float) $payload['paid_amount'] - $grandTotal;
-
         try {
-            $order = DB::transaction(function () use ($payload, $voucher, $voucherDiscount, $totalDiscount, $grandTotal, $changeAmount) {
+            $order = DB::transaction(function () use ($payload) {
+
+                // 🎟️ Voucher dihitung di server, bukan dari angka di browser.
+                // Baris voucher dikunci supaya kuota tidak terpakai dua kali.
+                $voucher = null;
+                $voucherDiscount = 0.0;
+
+                if (! empty($payload['voucher_code'])) {
+                    $voucher = Voucher::requireUsable(
+                        $payload['voucher_code'],
+                        (float) $payload['sub_total'],
+                        Auth::user()->branch_id,
+                        true
+                    );
+                    $voucherDiscount = $voucher->calculateDiscount((float) $payload['sub_total']);
+                }
+
+                $totalDiscount = (float) $payload['discount'] + $voucherDiscount;
+                $grandTotal = (float) $payload['sub_total'] - $totalDiscount
+                    + (float) $payload['charge'] + (float) $payload['tax'];
+                $changeAmount = (float) $payload['paid_amount'] - $grandTotal;
 
                 $productIds = collect($payload['items'])
                     ->pluck('product_id')
@@ -181,8 +184,11 @@ class POSController extends Controller
                     'type' => $payload['type'],
                 ]);
 
-                // tambah hitungan pemakaian voucher
-                $voucher?->incrementUsage();
+                // tambah hitungan pemakaian voucher + catat riwayat
+                if ($voucher) {
+                    $voucher->incrementUsage();
+                    VoucherUsage::record($order, $voucher, $voucherDiscount);
+                }
 
                 // refresh untuk memastikan timestamp terisi
                 $order->refresh();

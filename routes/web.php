@@ -165,6 +165,7 @@ Route::group(['middleware' => ['auth', 'verified', 'is_active', 'profile.complet
             Route::get('admin/voucher', [VoucherAdminController::class, 'index'])->name('admin.voucher.index');
             Route::get('admin/voucher/create', [VoucherAdminController::class, 'create'])->name('admin.voucher.create');
             Route::post('admin/voucher', [VoucherAdminController::class, 'store'])->name('admin.voucher.store');
+            Route::get('admin/voucher/{voucher}/usages', [VoucherAdminController::class, 'usages'])->name('admin.voucher.usages');
             Route::get('admin/voucher/{voucher}/edit', [VoucherAdminController::class, 'edit'])->name('admin.voucher.edit');
             Route::put('admin/voucher/{voucher}', [VoucherAdminController::class, 'update'])->name('admin.voucher.update');
             Route::put('admin/voucher/{voucher}/toggle-active', [VoucherAdminController::class, 'toggleActive'])->name('admin.voucher.toggleActive');

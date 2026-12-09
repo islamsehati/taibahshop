@@ -11,8 +11,26 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { type BreadcrumbItem } from '@/types'
-import { ChevronsLeft, ChevronsRight, Plus, Search } from 'lucide-vue-next'
+import {
+  ChevronsLeft,
+  ChevronsRight,
+  EllipsisVertical,
+  History,
+  Pencil,
+  Plus,
+  Power,
+  Search,
+  Trash2,
+} from 'lucide-vue-next'
 
 const props = defineProps<{
   vouchers: any
@@ -80,24 +98,27 @@ const breadcrumbs: BreadcrumbItem[] = [
             {{ activeBranch?.name ?? 'Semua cabang' }}
           </span>
         </div>
-        <div class="relative w-full sm:w-72">
-          <label for="pencarian"><Search class="absolute left-3 top-2.5 size-5 text-gray-400" /></label>
-          <input
-            id="pencarian"
-            v-model="search"
-            @keyup.enter="doSearch"
-            placeholder="Cari kode atau nama..."
-            class="w-full border rounded-md px-3 py-2 ps-10
-                   bg-white text-gray-900
-                   dark:bg-gray-800 dark:text-gray-100
-                   dark:border-gray-700
-                   focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
 
-        <Link href="/admin/voucher/create">
-          <Button><Plus class="size-5" /></Button>
-        </Link>
+        <div class="flex flex-wrap gap-2 items-center">
+          <div class="relative w-full sm:w-72">
+            <label for="pencarian"><Search class="absolute left-3 top-2.5 size-5 text-gray-400" /></label>
+            <input
+              id="pencarian"
+              v-model="search"
+              @keyup.enter="doSearch"
+              placeholder="Cari kode atau nama..."
+              class="w-full border rounded-md px-3 py-2 ps-10
+                     bg-white text-gray-900
+                     dark:bg-gray-800 dark:text-gray-100
+                     dark:border-gray-700
+                     focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <Link href="/admin/voucher/create">
+            <Button><Plus class="size-5" /></Button>
+          </Link>
+        </div>
       </div>
 
       <!-- TABLE -->
@@ -114,7 +135,7 @@ const breadcrumbs: BreadcrumbItem[] = [
               <th class="p-2 text-center">Pemakaian</th>
               <th class="p-2 text-center">Cabang</th>
               <th class="p-2 text-center">Status</th>
-              <th class="p-2 text-center w-40">Aksi</th>
+              <th class="p-2 text-center w-16">Aksi</th>
             </tr>
           </thead>
 
@@ -131,7 +152,13 @@ const breadcrumbs: BreadcrumbItem[] = [
                 {{ v.end_date ? new Date(v.end_date).toLocaleDateString('id-ID') : '-' }}
               </td>
               <td class="p-2 text-center">
-                {{ v.used_count }} / {{ v.quota ?? '∞' }}
+                <Link
+                  :href="`/admin/voucher/${v.id}/usages`"
+                  class="text-blue-600 hover:underline"
+                  title="Lihat riwayat pemakaian"
+                >
+                  {{ v.used_count }} / {{ v.quota ?? '∞' }}
+                </Link>
               </td>
               <td class="p-2 text-center">{{ v.branch?.name ?? 'Semua' }}</td>
               <td class="p-2 text-center">
@@ -142,19 +169,34 @@ const breadcrumbs: BreadcrumbItem[] = [
                   {{ v.is_active ? 'Aktif' : 'Nonaktif' }}
                 </span>
               </td>
-              <td class="p-2">
-                <div class="flex gap-2 justify-center">
-                  <template v-if="canManage(v)">
-                    <Link :href="`/admin/voucher/${v.id}/edit`">
-                      <Button size="sm" variant="outline">Edit</Button>
-                    </Link>
-                    <Button size="sm" variant="outline" @click="toggle(v)">
-                      {{ v.is_active ? 'Matikan' : 'Aktifkan' }}
+              <td class="p-2 text-center">
+                <DropdownMenu>
+                  <DropdownMenuTrigger as-child>
+                    <Button size="icon" variant="ghost" title="Aksi" aria-label="Aksi">
+                      <EllipsisVertical class="size-5" />
                     </Button>
-                    <Button size="sm" variant="destructive" @click="confirmDelete(v)">Hapus</Button>
-                  </template>
-                  <span v-else class="text-xs text-gray-500">Hanya Super Admin</span>
-                </div>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" class="w-44">
+                    <DropdownMenuLabel>{{ v.code }}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem @select="router.get(`/admin/voucher/${v.id}/usages`)">
+                      <History class="size-4" /> Riwayat
+                    </DropdownMenuItem>
+                    <template v-if="canManage(v)">
+                      <DropdownMenuItem @select="router.get(`/admin/voucher/${v.id}/edit`)">
+                        <Pencil class="size-4" /> Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem @select="toggle(v)">
+                        <Power class="size-4" /> {{ v.is_active ? 'Matikan' : 'Aktifkan' }}
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem variant="danger" @select="confirmDelete(v)">
+                        <Trash2 class="size-4" /> Hapus
+                      </DropdownMenuItem>
+                    </template>
+                    <DropdownMenuItem v-else disabled>Hanya Super Admin</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </td>
             </tr>
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Validation\ValidationException;
 
@@ -59,6 +60,11 @@ class Voucher extends Model
     public function userCre(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function usages(): HasMany
+    {
+        return $this->hasMany(VoucherUsage::class);
     }
 
     public function userUpd(): BelongsTo
@@ -174,7 +180,7 @@ class Voucher extends Model
     /**
      * Cari voucher berdasarkan kode. Null jika tidak ada.
      */
-    public static function findByCode(string $code): ?self
+    public static function findByCode(string $code, bool $lock = false): ?self
     {
         $code = strtoupper(trim($code));
 
@@ -182,15 +188,23 @@ class Voucher extends Model
             return null;
         }
 
-        return static::withTrashed()->whereRaw('UPPER(code) = ?', [$code])->first();
+        $query = static::withTrashed()->whereRaw('UPPER(code) = ?', [$code]);
+
+        // Kunci baris supaya dua kasir tidak memakai kuota terakhir bersamaan.
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        return $query->first();
     }
 
     /**
      * Ambil voucher yang boleh dipakai. Gagal dengan pesan validasi bila tidak bisa.
+     * Set $lock = true hanya di dalam DB::transaction(), supaya baris voucher terkunci.
      */
-    public static function requireUsable(string $code, float $subtotal, ?int $branchId = null): self
+    public static function requireUsable(string $code, float $subtotal, ?int $branchId = null, bool $lock = false): self
     {
-        $voucher = static::findByCode($code);
+        $voucher = static::findByCode($code, $lock);
 
         if (! $voucher || $voucher->trashed()) {
             throw ValidationException::withMessages([

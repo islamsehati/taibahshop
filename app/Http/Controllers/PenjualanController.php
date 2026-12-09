@@ -10,6 +10,7 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Voucher;
+use App\Models\VoucherUsage;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -398,21 +399,43 @@ public function destroy(Order $order)
                 return back()->with('error', 'Nol-kan payment yang sudah ada untuk bisa cancel.');     
         }
 
-        $order->update([
-            'date'   => $request->date,
-            'status' => $request->status,
-            'type' => $request->type,
-            'notes' => $request->notes ?? '',
-            'updated_by' => Auth::id(),
-        ]);
+        $wasCanceled = $order->status === 'canceled';
+        $isCanceled  = $request->status === 'canceled';
+        $releasedCode = null;
 
-        $order->items()->update([
-            'date'   => $order->date,
-            'status'   => $order->status,
-            'updated_by' => Auth::id(),
-        ]);
+        DB::transaction(function () use ($order, $request, $wasCanceled, $isCanceled, &$releasedCode) {
 
-        return back()->with('success', 'Info Order berhasil diperbarui.');
+            $order->update([
+                'date'   => $request->date,
+                'status' => $request->status,
+                'type' => $request->type,
+                'notes' => $request->notes ?? '',
+                'updated_by' => Auth::id(),
+            ]);
+
+            $order->items()->update([
+                'date'   => $order->date,
+                'status'   => $order->status,
+                'updated_by' => Auth::id(),
+            ]);
+
+            // 🎟️ Order dibatalkan: lepas voucher supaya kuota dan diskon tidak tertinggal.
+            if (! $wasCanceled && $isCanceled && $order->voucher_id) {
+                $releasedCode = $order->voucher_code;
+
+                $this->releaseVoucher($order);
+                $order->update(['updated_by' => Auth::id()]);
+                $this->recalculate($order);
+            }
+        });
+
+        $message = 'Info Order berhasil diperbarui.';
+
+        if ($releasedCode) {
+            $message .= ' Voucher '.$releasedCode.' dilepas dan kuotanya kembali.';
+        }
+
+        return back()->with('success', $message);
         
     }
 
@@ -421,6 +444,10 @@ public function destroy(Order $order)
         if ($order->user_id == Auth::user()->id) {
             return back()->with('error', 'Tidak bisa edit milik sendiri.');
         } 
+
+        if ($order->status === 'canceled') {
+            return back()->with('error', 'Order yang dibatalkan tidak bisa diubah.');
+        }
 
         $data = $request->validate([
             'product_id' => 'required|exists:products,id',
@@ -473,6 +500,10 @@ public function destroy(Order $order)
         if ($item->itemable->user_id == Auth::user()->id) {
             return back()->with('error', 'Tidak bisa edit milik sendiri.');
         }      
+
+        if ($item->itemable->status === 'canceled') {
+            return back()->with('error', 'Order yang dibatalkan tidak bisa diubah.');
+        }
 
         $data = $request->validate([
             'product_id' => 'required|exists:products,id',
@@ -664,6 +695,10 @@ public function destroy(Order $order)
         if ($item->itemable->user_id == Auth::user()->id) {
             return back()->with('error', 'Tidak bisa edit milik sendiri.');
         }      
+
+        if ($item->itemable->status === 'canceled') {
+            return back()->with('error', 'Order yang dibatalkan tidak bisa diubah.');
+        }
             
         if (Auth::user()->level == null) {
             return back()->with('error', 'Anda tidak berhak menghapus');
@@ -789,6 +824,10 @@ public function destroy(Order $order)
             abort(403);
         }
 
+        if ($order->status === 'canceled') {
+            return back()->with('error', 'Order yang dibatalkan tidak bisa memakai voucher.');
+        }
+
         $data = $request->validate([
             'code' => ['required', 'string', 'max:50'],
         ]);
@@ -798,7 +837,8 @@ public function destroy(Order $order)
             $voucher = Voucher::requireUsable(
                 $data['code'],
                 (float) $order->sub_total,
-                $order->branch_id
+                $order->branch_id,
+                true
             );
 
             $manualDiscount = max(0, (float) $order->discount - (float) $order->voucher_discount);
@@ -817,6 +857,9 @@ public function destroy(Order $order)
             ]);
 
             $voucher->incrementUsage();
+
+            // Catat riwayat pemakaian voucher.
+            VoucherUsage::record($order, $voucher, $voucherDiscount);
 
             $this->recalculate($order);
         });
@@ -855,6 +898,9 @@ public function destroy(Order $order)
 
         $voucher = Voucher::withTrashed()->find($order->voucher_id);
         $voucher?->releaseUsage();
+
+        // Tandai riwayat pemakaian sebagai dilepas.
+        VoucherUsage::releaseFor($order);
 
         $order->update([
             'voucher_id'       => null,
@@ -1257,6 +1303,8 @@ public function destroy(Order $order)
             'voucher_discount' => $voucherDiscount,
             'discount'         => $manualDiscount + $voucherDiscount,
         ]);
+
+        VoucherUsage::updateDiscount($order, $voucherDiscount);
 
         return null;
     }

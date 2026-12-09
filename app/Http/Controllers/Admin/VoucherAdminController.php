@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
 use App\Models\Voucher;
+use App\Models\VoucherUsage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -160,6 +161,59 @@ class VoucherAdminController extends Controller
             'filters'          => $request->only('search'),
             'activeBranch'     => $this->activeBranch(),
             'canManageGlobal'  => $this->isSuperAdmin(),
+        ]);
+    }
+
+    /**
+     * Riwayat pemakaian satu voucher: siapa, kapan, order mana, berapa potongannya.
+     */
+    public function usages(Request $request, Voucher $voucher)
+    {
+        // Voucher semua cabang boleh dilihat semua admin. Voucher cabang lain: tolak.
+        if (! $this->isSuperAdmin()
+            && $voucher->branch_id !== null
+            && (int) $voucher->branch_id !== (int) $this->activeBranchId()) {
+            abort(403, 'Anda tidak boleh melihat voucher cabang lain.');
+        }
+
+        $status = $request->get('status');
+        $search = $request->get('search');
+
+        $usages = VoucherUsage::query()
+            ->with(['order:id,code', 'user:id,name', 'branch:id,name', 'userCre:id,name'])
+            ->where('voucher_id', $voucher->id)
+            ->when($status === 'active', fn ($q) => $q->whereNull('released_at'))
+            ->when($status === 'released', fn ($q) => $q->whereNotNull('released_at'))
+            ->when($search, function ($q) use ($search) {
+                $q->where(function ($q) use ($search) {
+                    $q->where('order_code', 'like', "%{$search}%")
+                        ->orWhere('user_alias', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
+                });
+            })
+            ->latest('id')
+            ->paginate(50)
+            ->withQueryString();
+
+        $base = VoucherUsage::where('voucher_id', $voucher->id);
+
+        return Inertia::render('Admin/Voucher/Usages', [
+            'voucher' => [
+                'id'         => $voucher->id,
+                'code'       => $voucher->code,
+                'name'       => $voucher->name,
+                'quota'      => $voucher->quota,
+                'used_count' => $voucher->used_count,
+                'branch'     => $voucher->branch?->name,
+            ],
+            'usages' => $usages,
+            'summary' => [
+                'total'          => (clone $base)->count(),
+                'active'         => (clone $base)->whereNull('released_at')->count(),
+                'released'       => (clone $base)->whereNotNull('released_at')->count(),
+                'total_discount' => (float) (clone $base)->whereNull('released_at')->sum('discount_amount'),
+            ],
+            'filters' => $request->only('status', 'search'),
         ]);
     }
 
