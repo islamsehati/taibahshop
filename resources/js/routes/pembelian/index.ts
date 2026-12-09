@@ -219,7 +219,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 export const print = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -234,7 +234,7 @@ print.definition = {
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 print.url = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -267,7 +267,7 @@ print.url = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: 
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 print.get = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -277,7 +277,7 @@ print.get = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: 
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 print.head = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -287,7 +287,7 @@ print.head = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder:
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 const printForm = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -297,7 +297,7 @@ const printForm = (args: { purchaseOrder: number | { id: number } } | [purchaseO
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 printForm.get = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -307,7 +307,7 @@ printForm.get = (args: { purchaseOrder: number | { id: number } } | [purchaseOrd
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 printForm.head = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

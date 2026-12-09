@@ -219,7 +219,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 export const print = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -234,7 +234,7 @@ print.definition = {
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 print.url = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -267,7 +267,7 @@ print.url = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: 
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 print.get = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -277,7 +277,7 @@ print.get = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: 
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 print.head = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -287,7 +287,7 @@ print.head = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder:
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 const printForm = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -297,7 +297,7 @@ const printForm = (args: { purchaseOrder: number | { id: number } } | [purchaseO
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 printForm.get = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -307,7 +307,7 @@ printForm.get = (args: { purchaseOrder: number | { id: number } } | [purchaseOrd
 
 /**
 * @see \App\Http\Controllers\PembelianController::print
-* @see app/Http/Controllers/PembelianController.php:1489
+* @see app/Http/Controllers/PembelianController.php:1495
 * @route '/pembelian/{purchaseOrder}/print'
 */
 printForm.head = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -609,7 +609,7 @@ destroy.form = destroyForm
 
 /**
 * @see \App\Http\Controllers\PembelianController::storeItem
-* @see app/Http/Controllers/PembelianController.php:477
+* @see app/Http/Controllers/PembelianController.php:483
 * @route '/pembelian/{purchaseOrder}/item'
 */
 export const storeItem = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -624,7 +624,7 @@ storeItem.definition = {
 
 /**
 * @see \App\Http\Controllers\PembelianController::storeItem
-* @see app/Http/Controllers/PembelianController.php:477
+* @see app/Http/Controllers/PembelianController.php:483
 * @route '/pembelian/{purchaseOrder}/item'
 */
 storeItem.url = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -657,7 +657,7 @@ storeItem.url = (args: { purchaseOrder: number | { id: number } } | [purchaseOrd
 
 /**
 * @see \App\Http\Controllers\PembelianController::storeItem
-* @see app/Http/Controllers/PembelianController.php:477
+* @see app/Http/Controllers/PembelianController.php:483
 * @route '/pembelian/{purchaseOrder}/item'
 */
 storeItem.post = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -667,7 +667,7 @@ storeItem.post = (args: { purchaseOrder: number | { id: number } } | [purchaseOr
 
 /**
 * @see \App\Http\Controllers\PembelianController::storeItem
-* @see app/Http/Controllers/PembelianController.php:477
+* @see app/Http/Controllers/PembelianController.php:483
 * @route '/pembelian/{purchaseOrder}/item'
 */
 const storeItemForm = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -677,7 +677,7 @@ const storeItemForm = (args: { purchaseOrder: number | { id: number } } | [purch
 
 /**
 * @see \App\Http\Controllers\PembelianController::storeItem
-* @see app/Http/Controllers/PembelianController.php:477
+* @see app/Http/Controllers/PembelianController.php:483
 * @route '/pembelian/{purchaseOrder}/item'
 */
 storeItemForm.post = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -689,7 +689,7 @@ storeItem.form = storeItemForm
 
 /**
 * @see \App\Http\Controllers\PembelianController::updateItem
-* @see app/Http/Controllers/PembelianController.php:595
+* @see app/Http/Controllers/PembelianController.php:601
 * @route '/item-pembelian/{item}'
 */
 export const updateItem = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -704,7 +704,7 @@ updateItem.definition = {
 
 /**
 * @see \App\Http\Controllers\PembelianController::updateItem
-* @see app/Http/Controllers/PembelianController.php:595
+* @see app/Http/Controllers/PembelianController.php:601
 * @route '/item-pembelian/{item}'
 */
 updateItem.url = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -737,7 +737,7 @@ updateItem.url = (args: { item: number | { id: number } } | [item: number | { id
 
 /**
 * @see \App\Http\Controllers\PembelianController::updateItem
-* @see app/Http/Controllers/PembelianController.php:595
+* @see app/Http/Controllers/PembelianController.php:601
 * @route '/item-pembelian/{item}'
 */
 updateItem.put = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -747,7 +747,7 @@ updateItem.put = (args: { item: number | { id: number } } | [item: number | { id
 
 /**
 * @see \App\Http\Controllers\PembelianController::updateItem
-* @see app/Http/Controllers/PembelianController.php:595
+* @see app/Http/Controllers/PembelianController.php:601
 * @route '/item-pembelian/{item}'
 */
 const updateItemForm = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -762,7 +762,7 @@ const updateItemForm = (args: { item: number | { id: number } } | [item: number 
 
 /**
 * @see \App\Http\Controllers\PembelianController::updateItem
-* @see app/Http/Controllers/PembelianController.php:595
+* @see app/Http/Controllers/PembelianController.php:601
 * @route '/item-pembelian/{item}'
 */
 updateItemForm.put = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -779,7 +779,7 @@ updateItem.form = updateItemForm
 
 /**
 * @see \App\Http\Controllers\PembelianController::destroyItem
-* @see app/Http/Controllers/PembelianController.php:817
+* @see app/Http/Controllers/PembelianController.php:823
 * @route '/item-pembelian/{item}'
 */
 export const destroyItem = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -794,7 +794,7 @@ destroyItem.definition = {
 
 /**
 * @see \App\Http\Controllers\PembelianController::destroyItem
-* @see app/Http/Controllers/PembelianController.php:817
+* @see app/Http/Controllers/PembelianController.php:823
 * @route '/item-pembelian/{item}'
 */
 destroyItem.url = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -827,7 +827,7 @@ destroyItem.url = (args: { item: number | { id: number } } | [item: number | { i
 
 /**
 * @see \App\Http\Controllers\PembelianController::destroyItem
-* @see app/Http/Controllers/PembelianController.php:817
+* @see app/Http/Controllers/PembelianController.php:823
 * @route '/item-pembelian/{item}'
 */
 destroyItem.delete = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -837,7 +837,7 @@ destroyItem.delete = (args: { item: number | { id: number } } | [item: number | 
 
 /**
 * @see \App\Http\Controllers\PembelianController::destroyItem
-* @see app/Http/Controllers/PembelianController.php:817
+* @see app/Http/Controllers/PembelianController.php:823
 * @route '/item-pembelian/{item}'
 */
 const destroyItemForm = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -852,7 +852,7 @@ const destroyItemForm = (args: { item: number | { id: number } } | [item: number
 
 /**
 * @see \App\Http\Controllers\PembelianController::destroyItem
-* @see app/Http/Controllers/PembelianController.php:817
+* @see app/Http/Controllers/PembelianController.php:823
 * @route '/item-pembelian/{item}'
 */
 destroyItemForm.delete = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -869,7 +869,7 @@ destroyItem.form = destroyItemForm
 
 /**
 * @see \App\Http\Controllers\PembelianController::biayaLain
-* @see app/Http/Controllers/PembelianController.php:967
+* @see app/Http/Controllers/PembelianController.php:973
 * @route '/pembelian/{purchaseOrder}/biayalain'
 */
 export const biayaLain = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -884,7 +884,7 @@ biayaLain.definition = {
 
 /**
 * @see \App\Http\Controllers\PembelianController::biayaLain
-* @see app/Http/Controllers/PembelianController.php:967
+* @see app/Http/Controllers/PembelianController.php:973
 * @route '/pembelian/{purchaseOrder}/biayalain'
 */
 biayaLain.url = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -917,7 +917,7 @@ biayaLain.url = (args: { purchaseOrder: number | { id: number } } | [purchaseOrd
 
 /**
 * @see \App\Http\Controllers\PembelianController::biayaLain
-* @see app/Http/Controllers/PembelianController.php:967
+* @see app/Http/Controllers/PembelianController.php:973
 * @route '/pembelian/{purchaseOrder}/biayalain'
 */
 biayaLain.put = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -927,7 +927,7 @@ biayaLain.put = (args: { purchaseOrder: number | { id: number } } | [purchaseOrd
 
 /**
 * @see \App\Http\Controllers\PembelianController::biayaLain
-* @see app/Http/Controllers/PembelianController.php:967
+* @see app/Http/Controllers/PembelianController.php:973
 * @route '/pembelian/{purchaseOrder}/biayalain'
 */
 const biayaLainForm = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -942,7 +942,7 @@ const biayaLainForm = (args: { purchaseOrder: number | { id: number } } | [purch
 
 /**
 * @see \App\Http\Controllers\PembelianController::biayaLain
-* @see app/Http/Controllers/PembelianController.php:967
+* @see app/Http/Controllers/PembelianController.php:973
 * @route '/pembelian/{purchaseOrder}/biayalain'
 */
 biayaLainForm.put = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -959,7 +959,7 @@ biayaLain.form = biayaLainForm
 
 /**
 * @see \App\Http\Controllers\PembelianController::storePayment
-* @see app/Http/Controllers/PembelianController.php:997
+* @see app/Http/Controllers/PembelianController.php:1003
 * @route '/pembelian/{purchaseOrder}/pembayaran'
 */
 export const storePayment = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -974,7 +974,7 @@ storePayment.definition = {
 
 /**
 * @see \App\Http\Controllers\PembelianController::storePayment
-* @see app/Http/Controllers/PembelianController.php:997
+* @see app/Http/Controllers/PembelianController.php:1003
 * @route '/pembelian/{purchaseOrder}/pembayaran'
 */
 storePayment.url = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -1007,7 +1007,7 @@ storePayment.url = (args: { purchaseOrder: number | { id: number } } | [purchase
 
 /**
 * @see \App\Http\Controllers\PembelianController::storePayment
-* @see app/Http/Controllers/PembelianController.php:997
+* @see app/Http/Controllers/PembelianController.php:1003
 * @route '/pembelian/{purchaseOrder}/pembayaran'
 */
 storePayment.post = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1017,7 +1017,7 @@ storePayment.post = (args: { purchaseOrder: number | { id: number } } | [purchas
 
 /**
 * @see \App\Http\Controllers\PembelianController::storePayment
-* @see app/Http/Controllers/PembelianController.php:997
+* @see app/Http/Controllers/PembelianController.php:1003
 * @route '/pembelian/{purchaseOrder}/pembayaran'
 */
 const storePaymentForm = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1027,7 +1027,7 @@ const storePaymentForm = (args: { purchaseOrder: number | { id: number } } | [pu
 
 /**
 * @see \App\Http\Controllers\PembelianController::storePayment
-* @see app/Http/Controllers/PembelianController.php:997
+* @see app/Http/Controllers/PembelianController.php:1003
 * @route '/pembelian/{purchaseOrder}/pembayaran'
 */
 storePaymentForm.post = (args: { purchaseOrder: number | { id: number } } | [purchaseOrder: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1039,7 +1039,7 @@ storePayment.form = storePaymentForm
 
 /**
 * @see \App\Http\Controllers\PembelianController::updatePayment
-* @see app/Http/Controllers/PembelianController.php:1035
+* @see app/Http/Controllers/PembelianController.php:1041
 * @route '/pembayaran-pembelian/{payment}'
 */
 export const updatePayment = (args: { payment: number | { id: number } } | [payment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -1054,7 +1054,7 @@ updatePayment.definition = {
 
 /**
 * @see \App\Http\Controllers\PembelianController::updatePayment
-* @see app/Http/Controllers/PembelianController.php:1035
+* @see app/Http/Controllers/PembelianController.php:1041
 * @route '/pembayaran-pembelian/{payment}'
 */
 updatePayment.url = (args: { payment: number | { id: number } } | [payment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -1087,7 +1087,7 @@ updatePayment.url = (args: { payment: number | { id: number } } | [payment: numb
 
 /**
 * @see \App\Http\Controllers\PembelianController::updatePayment
-* @see app/Http/Controllers/PembelianController.php:1035
+* @see app/Http/Controllers/PembelianController.php:1041
 * @route '/pembayaran-pembelian/{payment}'
 */
 updatePayment.put = (args: { payment: number | { id: number } } | [payment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -1097,7 +1097,7 @@ updatePayment.put = (args: { payment: number | { id: number } } | [payment: numb
 
 /**
 * @see \App\Http\Controllers\PembelianController::updatePayment
-* @see app/Http/Controllers/PembelianController.php:1035
+* @see app/Http/Controllers/PembelianController.php:1041
 * @route '/pembayaran-pembelian/{payment}'
 */
 const updatePaymentForm = (args: { payment: number | { id: number } } | [payment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1112,7 +1112,7 @@ const updatePaymentForm = (args: { payment: number | { id: number } } | [payment
 
 /**
 * @see \App\Http\Controllers\PembelianController::updatePayment
-* @see app/Http/Controllers/PembelianController.php:1035
+* @see app/Http/Controllers/PembelianController.php:1041
 * @route '/pembayaran-pembelian/{payment}'
 */
 updatePaymentForm.put = (args: { payment: number | { id: number } } | [payment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1129,7 +1129,7 @@ updatePayment.form = updatePaymentForm
 
 /**
 * @see \App\Http\Controllers\PembelianController::destroyPayment
-* @see app/Http/Controllers/PembelianController.php:1096
+* @see app/Http/Controllers/PembelianController.php:1102
 * @route '/pembayaran-pembelian/{payment}'
 */
 export const destroyPayment = (args: { payment: number | { id: number } } | [payment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -1144,7 +1144,7 @@ destroyPayment.definition = {
 
 /**
 * @see \App\Http\Controllers\PembelianController::destroyPayment
-* @see app/Http/Controllers/PembelianController.php:1096
+* @see app/Http/Controllers/PembelianController.php:1102
 * @route '/pembayaran-pembelian/{payment}'
 */
 destroyPayment.url = (args: { payment: number | { id: number } } | [payment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -1177,7 +1177,7 @@ destroyPayment.url = (args: { payment: number | { id: number } } | [payment: num
 
 /**
 * @see \App\Http\Controllers\PembelianController::destroyPayment
-* @see app/Http/Controllers/PembelianController.php:1096
+* @see app/Http/Controllers/PembelianController.php:1102
 * @route '/pembayaran-pembelian/{payment}'
 */
 destroyPayment.delete = (args: { payment: number | { id: number } } | [payment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -1187,7 +1187,7 @@ destroyPayment.delete = (args: { payment: number | { id: number } } | [payment: 
 
 /**
 * @see \App\Http\Controllers\PembelianController::destroyPayment
-* @see app/Http/Controllers/PembelianController.php:1096
+* @see app/Http/Controllers/PembelianController.php:1102
 * @route '/pembayaran-pembelian/{payment}'
 */
 const destroyPaymentForm = (args: { payment: number | { id: number } } | [payment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1202,7 +1202,7 @@ const destroyPaymentForm = (args: { payment: number | { id: number } } | [paymen
 
 /**
 * @see \App\Http\Controllers\PembelianController::destroyPayment
-* @see app/Http/Controllers/PembelianController.php:1096
+* @see app/Http/Controllers/PembelianController.php:1102
 * @route '/pembayaran-pembelian/{payment}'
 */
 destroyPaymentForm.delete = (args: { payment: number | { id: number } } | [payment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
