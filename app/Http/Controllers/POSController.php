@@ -11,8 +11,10 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
+use App\Models\Voucher;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 
 class POSController extends Controller
@@ -106,10 +108,29 @@ class POSController extends Controller
             'items.*.name' => 'required|string',
             'items.*.price' => 'required|numeric|min:0',
             'items.*.quantity_mins' => 'required|integer|min:1',
+            'voucher_code' => 'nullable|string|max:50',
         ]);
 
+        // 🎟️ Voucher dihitung di server, bukan dari angka di browser.
+        $voucher = null;
+        $voucherDiscount = 0.0;
+
+        if (! empty($payload['voucher_code'])) {
+            $voucher = Voucher::requireUsable(
+                $payload['voucher_code'],
+                (float) $payload['sub_total'],
+                Auth::user()->branch_id
+            );
+            $voucherDiscount = $voucher->calculateDiscount((float) $payload['sub_total']);
+        }
+
+        $totalDiscount = (float) $payload['discount'] + $voucherDiscount;
+        $grandTotal = (float) $payload['sub_total'] - $totalDiscount
+            + (float) $payload['charge'] + (float) $payload['tax'];
+        $changeAmount = (float) $payload['paid_amount'] - $grandTotal;
+
         try {
-            $order = DB::transaction(function () use ($payload) {
+            $order = DB::transaction(function () use ($payload, $voucher, $voucherDiscount, $totalDiscount, $grandTotal, $changeAmount) {
 
                 $productIds = collect($payload['items'])
                     ->pluck('product_id')
@@ -141,12 +162,15 @@ class POSController extends Controller
                     'notes' => $payload['notes'],
                     'payment_method' => $payload['payment_method'],
                     'sub_total' => $payload['sub_total'],
-                    'discount' => $payload['discount'],
+                    'discount' => $totalDiscount,
                     'charge' => $payload['charge'],
                     'tax' => $payload['tax'],
-                    'grand_total' => $payload['grand_total'],
+                    'grand_total' => $grandTotal,
                     'paid_amount' => $payload['paid_amount'],
-                    'change_amount' => $payload['change_amount'],
+                    'change_amount' => $changeAmount,
+                    'voucher_id' => $voucher?->id,
+                    'voucher_code' => $voucher?->code,
+                    'voucher_discount' => $voucherDiscount,
                     'meta' => [],                    
                     'user_id' => $payload['user_id'],
                     'user_alias' => $payload['user_alias'] ?? 'Cust',
@@ -156,6 +180,9 @@ class POSController extends Controller
                     'date' => Carbon::parse($payload['date'])->toDateTimeString(),
                     'type' => $payload['type'],
                 ]);
+
+                // tambah hitungan pemakaian voucher
+                $voucher?->incrementUsage();
 
                 // refresh untuk memastikan timestamp terisi
                 $order->refresh();
@@ -290,6 +317,37 @@ class POSController extends Controller
 
 
 
+
+    /**
+     * Cek voucher dari halaman POS. Tidak menyimpan apa pun.
+     */
+    public function checkVoucher(Request $request)
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:50'],
+            'sub_total' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        try {
+            $voucher = Voucher::requireUsable(
+                $data['code'],
+                (float) $data['sub_total'],
+                Auth::user()->branch_id
+            );
+        } catch (ValidationException $e) {
+            return response()->json([
+                'ok' => false,
+                'message' => collect($e->errors())->flatten()->first(),
+            ], 422);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'code' => $voucher->code,
+            'name' => $voucher->name,
+            'discount' => $voucher->calculateDiscount((float) $data['sub_total']),
+        ]);
+    }
 
     ////////////// ACCOUNT BALANCE HELPERS //////////
 

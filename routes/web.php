@@ -7,6 +7,7 @@ use App\Models\Partner;
 use App\Http\Controllers\Admin\PartnerAdminController;
 use App\Http\Controllers\Admin\BranchAdminController;
 use App\Http\Controllers\Admin\UserAdminController;
+use App\Http\Controllers\Admin\VoucherAdminController;
 use App\Http\Controllers\QuestionerController;
 
 use App\Http\Controllers\CabangController;
@@ -87,6 +88,8 @@ Route::group(['middleware' => ['auth', 'verified', 'is_active', 'profile.complet
         Route::delete('/item-penjualan/{item}', [PenjualanController::class, 'destroyItem']);
 
         Route::put('penjualan/{order}/biayalain', [PenjualanController::class, 'biayaLain']);
+        Route::put('penjualan/{order}/voucher', [PenjualanController::class, 'applyVoucher']);
+        Route::delete('penjualan/{order}/voucher', [PenjualanController::class, 'removeVoucher']);
 
         Route::post('penjualan/{order}/pembayaran', [PenjualanController::class, 'storePayment']);
         Route::put('pembayaran-penjualan/{payment}', [PenjualanController::class, 'updatePayment']);
@@ -127,9 +130,10 @@ Route::group(['middleware' => ['auth', 'verified', 'is_active', 'profile.complet
         ////// POS atau HALAMAN KASIR ////////
         Route::get('pos', [POSController::class, 'index'])->name('pos.index');
         Route::post('pos/checkout', [POSController::class, 'checkout'])->name('pos.checkout');
+        Route::post('pos/voucher', [POSController::class, 'checkVoucher'])->name('pos.voucher');
 
         Route::get('stok', [StokController::class, 'index'])->name('stok.index');
-        Route::get('retur', [ReturController::class, 'index'])->name('stok.index');
+        Route::get('retur', [ReturController::class, 'index'])->name('retur.index');
         Route::get('pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.index');
 
         Route::get('jurnal', [JournalController::class, 'index'])->name('jurnal.index');
@@ -156,6 +160,15 @@ Route::group(['middleware' => ['auth', 'verified', 'is_active', 'profile.complet
             Route::get('admin/cabang', [BranchAdminController::class, 'index'])->name('admin.cabang.index');
             Route::get('admin/cabang/{branch}/edit', [BranchAdminController::class, 'edit'])->name('admin.cabang.edit');
             Route::put('admin/cabang/{branch}', [BranchAdminController::class, 'update'])->name('admin.cabang.update');
+
+            // VOUCHER (admin & owner)
+            Route::get('admin/voucher', [VoucherAdminController::class, 'index'])->name('admin.voucher.index');
+            Route::get('admin/voucher/create', [VoucherAdminController::class, 'create'])->name('admin.voucher.create');
+            Route::post('admin/voucher', [VoucherAdminController::class, 'store'])->name('admin.voucher.store');
+            Route::get('admin/voucher/{voucher}/edit', [VoucherAdminController::class, 'edit'])->name('admin.voucher.edit');
+            Route::put('admin/voucher/{voucher}', [VoucherAdminController::class, 'update'])->name('admin.voucher.update');
+            Route::put('admin/voucher/{voucher}/toggle-active', [VoucherAdminController::class, 'toggleActive'])->name('admin.voucher.toggleActive');
+            Route::delete('admin/voucher/{voucher}', [VoucherAdminController::class, 'destroy'])->name('admin.voucher.destroy');
             
             Route::middleware('super.admin')->group(function () {
                 // SUPER ADMIN AREA

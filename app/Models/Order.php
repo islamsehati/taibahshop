@@ -32,6 +32,9 @@ class Order extends Model
         'deleted_by',
         'branch_id',
         'date',
+        'voucher_id',
+        'voucher_code',
+        'voucher_discount',
     ];
 
     protected $casts = [

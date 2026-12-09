@@ -9,6 +9,7 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
+use App\Models\Voucher;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -158,6 +159,9 @@ public function destroy(Order $order)
     DB::transaction(function () use ($order) {
 
         $nominalDeleted = $order->grand_total;
+
+        // Lepas voucher supaya kuota terpakai kembali.
+        $this->releaseVoucher($order);
 
         if ($order->change_amount > 0) {
         $kembalianIni = $order->payments()->where('mutation_type', 'Kembalian')->get()->sortBy('date')->last()->kredit_akun;
@@ -315,6 +319,7 @@ public function destroy(Order $order)
                         $u->where('name', 'like', "%{$search}%")
                     )
                     ->orWhere('user_alias', 'like', "%{$search}%")
+                    ->orWhere('voucher_code', 'like', "%{$search}%")
                     ->orWhere('notes', 'like', "%{$search}%");
                 });
             });
@@ -417,7 +422,9 @@ public function destroy(Order $order)
             'quantity_mins' => 'required|numeric|min:1',
         ]);
 
-        DB::transaction(function () use ($data, $order) {
+        $voucherWarning = null;
+
+        DB::transaction(function () use ($data, $order, &$voucherWarning) {
 
             // 🔒 Lock product
             $product = Product::where('id', $data['product_id'])
@@ -448,10 +455,10 @@ public function destroy(Order $order)
                 ->decrement('stock', $data['quantity_mins']);
 
             // 🔄 recalculate total
-            $this->recalculate($order);
+            $voucherWarning = $this->recalculate($order);
         });
 
-        return back()->with('success', 'Item berhasil ditambahkan');
+        return $this->itemResponse('Item berhasil ditambahkan', $voucherWarning);
     
     }
 
@@ -467,7 +474,9 @@ public function destroy(Order $order)
             'quantity_mins' => 'required|numeric|min:0',
         ]);
 
-        DB::transaction(function () use ($data, $item) {
+        $voucherWarning = null;
+
+        DB::transaction(function () use ($data, $item, &$voucherWarning) {
 
             /**
              * =====================================================
@@ -613,7 +622,7 @@ public function destroy(Order $order)
              * 3. RECALCULATE ORDER
              * =====================================================
              */
-            $this->recalculate($order);
+            $voucherWarning = $this->recalculate($order);
 
             /**
              * =====================================================
@@ -641,8 +650,8 @@ public function destroy(Order $order)
 
         });
 
-        return back()->with('success', 'Item berhasil diupdate');
-    }    
+        return $this->itemResponse('Item berhasil diupdate', $voucherWarning);
+    }
 
     public function destroyItem(OrderItem $item)
     {
@@ -664,7 +673,9 @@ public function destroy(Order $order)
             return back()->with('error', 'Minimal harus ada satu item');
         }
 
-        DB::transaction(function () use ($item, $order) {
+        $voucherWarning = null;
+
+        DB::transaction(function () use ($item, $order, &$voucherWarning) {
 
             /**
              * =====================================================
@@ -720,7 +731,7 @@ public function destroy(Order $order)
             $item->delete();
 
             // hitung ulang order
-            $this->recalculate($order);
+            $voucherWarning = $this->recalculate($order);
 
             /**
              * =====================================================
@@ -746,9 +757,108 @@ public function destroy(Order $order)
 
         });
 
-        return back()->with('success', 'Item berhasil dihapus');
+        return $this->itemResponse('Item berhasil dihapus', $voucherWarning);
     }
 
+    /**
+     * Kembalikan satu pesan saja.
+     * Bila voucher dilepas, gabungkan pesan sukses dengan alasan pelepasan.
+     */
+    private function itemResponse(string $success, ?string $voucherWarning)
+    {
+        if ($voucherWarning) {
+            return back()->with('error', $success.'. '.$voucherWarning);
+        }
+
+        return back()->with('success', $success);
+    }
+
+
+    /**
+     * Pasang voucher ke pesanan. Potongan dihitung dari subtotal pesanan.
+     */
+    public function applyVoucher(Request $request, Order $order)
+    {
+        if ((int) $order->branch_id !== (int) Auth::user()->branch_id) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:50'],
+        ]);
+
+        DB::transaction(function () use ($order, $data) {
+
+            $voucher = Voucher::requireUsable(
+                $data['code'],
+                (float) $order->sub_total,
+                $order->branch_id
+            );
+
+            $manualDiscount = max(0, (float) $order->discount - (float) $order->voucher_discount);
+
+            // Lepas voucher lama dulu (kalau ada).
+            $this->releaseVoucher($order);
+
+            $voucherDiscount = $voucher->calculateDiscount((float) $order->sub_total);
+
+            $order->update([
+                'voucher_id'       => $voucher->id,
+                'voucher_code'     => $voucher->code,
+                'voucher_discount' => $voucherDiscount,
+                'discount'         => $manualDiscount + $voucherDiscount,
+                'updated_by'       => Auth::id(),
+            ]);
+
+            $voucher->incrementUsage();
+
+            $this->recalculate($order);
+        });
+
+        return back()->with('success', 'Voucher berhasil dipasang');
+    }
+
+    /**
+     * Lepas voucher dari pesanan.
+     */
+    public function removeVoucher(Order $order)
+    {
+        if ((int) $order->branch_id !== (int) Auth::user()->branch_id) {
+            abort(403);
+        }
+
+        DB::transaction(function () use ($order) {
+            $this->releaseVoucher($order);
+
+            $order->update(['updated_by' => Auth::id()]);
+
+            $this->recalculate($order);
+        });
+
+        return back()->with('success', 'Voucher dilepas dari pesanan');
+    }
+
+    /**
+     * Lepas voucher lama dan kurangi hitungan pemakaiannya.
+     */
+    private function releaseVoucher(Order $order): void
+    {
+        if (! $order->voucher_id) {
+            return;
+        }
+
+        $voucher = Voucher::withTrashed()->find($order->voucher_id);
+        $voucher?->releaseUsage();
+
+        $order->update([
+            'voucher_id'       => null,
+            'voucher_code'     => null,
+            'voucher_discount' => 0,
+            'discount'         => max(0, (float) $order->discount - (float) $order->voucher_discount),
+        ]);
+
+        $order->refresh();
+    }
 
     public function biayaLain(Request $request, Order $order)
     {
@@ -763,9 +873,9 @@ public function destroy(Order $order)
             'tax'      => ['required', 'numeric', 'min:0'],
         ]);
 
-        // Update langsung
+        // Diskon manual ditambah diskon voucher yang sedang terpasang.
         $order->update([
-            'discount' => $data['discount'],
+            'discount' => (float) $data['discount'] + (float) $order->voucher_discount,
             'charge'   => $data['charge'],
             'tax'      => $data['tax'],
             'updated_by' => Auth::id(),
@@ -1011,14 +1121,17 @@ public function destroy(Order $order)
 
     ////////// RECALCULATE HELPERS //////////
 
-    private function recalculate(Order $order)
+    private function recalculate(Order $order): ?string
     {
-            $kembalianSebelumnya = ($order->change_amount > 0) ? $order->change_amount : 0 ;    
-            $gtSebelumnya = ($order->grand_total > 0) ? $order->grand_total : 0 ;    
+            $kembalianSebelumnya = (float) $order->change_amount;
+            $gtSebelumnya = (float) $order->grand_total;
 
             // 🔢 hitung ulang order
-            $subTotal = $order->items()->sum('subtotal');
+            $subTotal = (float) $order->items()->sum('subtotal');
             $totalCost = $order->items()->sum('totalcost');
+
+            // 🎟️ hitung ulang potongan voucher dari subtotal baru
+            $voucherWarning = $this->syncVoucher($order, $subTotal);
 
             $order->update([
                 'sub_total' => $subTotal,
@@ -1101,7 +1214,45 @@ public function destroy(Order $order)
                 }            
             } 
             
+            return $voucherWarning;
+    }
 
+    /**
+     * Hitung ulang potongan voucher dari subtotal baru.
+     * Voucher dilepas bila subtotal baru tidak lagi memenuhi syarat.
+     * Kembalikan pesan peringatan, atau null bila voucher tetap terpasang.
+     */
+    private function syncVoucher(Order $order, float $subTotal): ?string
+    {
+        if (! $order->voucher_id) {
+            return null;
+        }
+
+        $manualDiscount = max(0, (float) $order->discount - (float) $order->voucher_discount);
+        $voucher = Voucher::withTrashed()->find($order->voucher_id);
+
+        $reason = (! $voucher || $voucher->trashed())
+            ? 'Voucher sudah dihapus atau tidak ditemukan.'
+            : $voucher->invalidReason($subTotal, $order->branch_id);
+
+        if ($reason) {
+            $voucherCode = $order->voucher_code;
+
+            // releaseVoucher() sudah mengembalikan diskon manual saja.
+            $this->releaseVoucher($order);
+            $order->update(['updated_by' => Auth::id()]);
+
+            return 'Voucher '.$voucherCode.' dilepas: '.$reason;
+        }
+
+        $voucherDiscount = $voucher->calculateDiscount($subTotal);
+
+        $order->update([
+            'voucher_discount' => $voucherDiscount,
+            'discount'         => $manualDiscount + $voucherDiscount,
+        ]);
+
+        return null;
     }
 
 

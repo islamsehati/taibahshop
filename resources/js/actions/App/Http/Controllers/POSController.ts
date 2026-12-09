@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\POSController::index
-* @see app/Http/Controllers/POSController.php:20
+* @see app/Http/Controllers/POSController.php:22
 * @route '/pos'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\POSController::index
-* @see app/Http/Controllers/POSController.php:20
+* @see app/Http/Controllers/POSController.php:22
 * @route '/pos'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\POSController::index
-* @see app/Http/Controllers/POSController.php:20
+* @see app/Http/Controllers/POSController.php:22
 * @route '/pos'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\POSController::index
-* @see app/Http/Controllers/POSController.php:20
+* @see app/Http/Controllers/POSController.php:22
 * @route '/pos'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\POSController::index
-* @see app/Http/Controllers/POSController.php:20
+* @see app/Http/Controllers/POSController.php:22
 * @route '/pos'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\POSController::index
-* @see app/Http/Controllers/POSController.php:20
+* @see app/Http/Controllers/POSController.php:22
 * @route '/pos'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\POSController::index
-* @see app/Http/Controllers/POSController.php:20
+* @see app/Http/Controllers/POSController.php:22
 * @route '/pos'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\POSController::checkout
-* @see app/Http/Controllers/POSController.php:88
+* @see app/Http/Controllers/POSController.php:90
 * @route '/pos/checkout'
 */
 export const checkout = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -97,7 +97,7 @@ checkout.definition = {
 
 /**
 * @see \App\Http\Controllers\POSController::checkout
-* @see app/Http/Controllers/POSController.php:88
+* @see app/Http/Controllers/POSController.php:90
 * @route '/pos/checkout'
 */
 checkout.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ checkout.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\POSController::checkout
-* @see app/Http/Controllers/POSController.php:88
+* @see app/Http/Controllers/POSController.php:90
 * @route '/pos/checkout'
 */
 checkout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -116,7 +116,7 @@ checkout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\POSController::checkout
-* @see app/Http/Controllers/POSController.php:88
+* @see app/Http/Controllers/POSController.php:90
 * @route '/pos/checkout'
 */
 const checkoutForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -126,7 +126,7 @@ const checkoutForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> 
 
 /**
 * @see \App\Http\Controllers\POSController::checkout
-* @see app/Http/Controllers/POSController.php:88
+* @see app/Http/Controllers/POSController.php:90
 * @route '/pos/checkout'
 */
 checkoutForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -136,6 +136,62 @@ checkoutForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =
 
 checkout.form = checkoutForm
 
-const POSController = { index, checkout }
+/**
+* @see \App\Http\Controllers\POSController::checkVoucher
+* @see app/Http/Controllers/POSController.php:324
+* @route '/pos/voucher'
+*/
+export const checkVoucher = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: checkVoucher.url(options),
+    method: 'post',
+})
+
+checkVoucher.definition = {
+    methods: ["post"],
+    url: '/pos/voucher',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\POSController::checkVoucher
+* @see app/Http/Controllers/POSController.php:324
+* @route '/pos/voucher'
+*/
+checkVoucher.url = (options?: RouteQueryOptions) => {
+    return checkVoucher.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\POSController::checkVoucher
+* @see app/Http/Controllers/POSController.php:324
+* @route '/pos/voucher'
+*/
+checkVoucher.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: checkVoucher.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\POSController::checkVoucher
+* @see app/Http/Controllers/POSController.php:324
+* @route '/pos/voucher'
+*/
+const checkVoucherForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: checkVoucher.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\POSController::checkVoucher
+* @see app/Http/Controllers/POSController.php:324
+* @route '/pos/voucher'
+*/
+checkVoucherForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: checkVoucher.url(options),
+    method: 'post',
+})
+
+checkVoucher.form = checkVoucherForm
+
+const POSController = { index, checkout, checkVoucher }
 
 export default POSController

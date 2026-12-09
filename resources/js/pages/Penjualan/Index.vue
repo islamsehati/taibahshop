@@ -674,6 +674,12 @@ function onQrScanned(code: string) {
                   <div class="bg-accent mt-2 py-1 px-2 rounded line-clamp-1">
                     <div class="font-sm text-gray-500">{{o.notes || '-'}}</div>
                   </div>
+
+                  <div v-if="o.voucher_code" class="mt-1 text-xs">
+                    <span class="px-2 py-0.5 rounded bg-green-100 text-green-700">
+                      Voucher {{ o.voucher_code }} • -Rp{{ Number(o.voucher_discount).toLocaleString() }}
+                    </span>
+                  </div>
                 </div>
               </ContextMenuTrigger>
 

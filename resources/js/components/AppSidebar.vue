@@ -9,7 +9,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { dashboard } from '@/routes';
 import { type NavItem } from '@/types';
 import { usePage } from '@inertiajs/vue3';
-import { LayoutGrid, Bookmark, Box, Monitor, House, Blocks, ClipboardList, Wallet, Notebook, ChartNoAxesCombined, Scale, Handshake, Waypoints, UsersRound, ShoppingBasket, NotepadText, Computer, Receipt, ScrollText, Grid2x2X } from 'lucide-vue-next';
+import { LayoutGrid, Bookmark, Box, Monitor, House, Blocks, ClipboardList, Wallet, Notebook, ChartNoAxesCombined, Scale, Handshake, Waypoints, UsersRound, ShoppingBasket, NotepadText, Computer, Receipt, ScrollText, Grid2x2X, Ticket } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 import { computed } from 'vue';
 
@@ -105,6 +105,7 @@ const mainNavItemsControl = computed<NavItem[]>(() => {
 
     if (user?.is_admin && user?.level != null) {
         items.push(
+            { title: 'Voucher', href: '/admin/voucher', icon: Ticket, count: 0 },
             { title: 'Cabang', href: '/admin/cabang', icon: Waypoints, count: 0 },
         );
     

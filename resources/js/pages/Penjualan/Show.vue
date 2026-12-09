@@ -2,7 +2,7 @@
 // ==============================
 // Imports
 // ==============================
-import { ref, watch } from "vue";
+import { ref, computed, watch } from "vue";
 import { Head, usePage, router } from "@inertiajs/vue3";
 
 import AppLayout from "@/layouts/AppLayout.vue";
@@ -22,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { EllipsisVertical, Plus, Pencil, Check, NotepadText, CircleDollarSign, PackageOpen, SquareChevronDown } from "lucide-vue-next";
+import { EllipsisVertical, Plus, Pencil, Check, X, NotepadText, CircleDollarSign, PackageOpen, SquareChevronDown } from "lucide-vue-next";
 import { toast } from "vue-sonner";
 
 import ItemFormModal from "@/components/ItemFormModal.vue";
@@ -219,11 +219,39 @@ const editing = ref({
   tax: false,
 });
 
+// Diskon yang tampil di sini hanya diskon manual (tanpa voucher).
+const manualDiscount = computed(() =>
+  Math.max(0, Number(props.order.discount ?? 0) - Number(props.order.voucher_discount ?? 0))
+);
+
 const values = ref({
-  discount: props.order.discount,
+  discount: manualDiscount.value,
   charge: props.order.charge,
   tax: props.order.tax,
 });
+
+// ==============================
+// Voucher
+// ==============================
+const voucherCode = ref("");
+
+const applyVoucher = () => {
+  if (!voucherCode.value.trim()) {
+    toast.error("Isi kode voucher.");
+    return;
+  }
+
+  router.put(`/penjualan/${props.order.id}/voucher`, { code: voucherCode.value }, {
+    preserveScroll: true,
+    onSuccess: () => (voucherCode.value = ""),
+  });
+};
+
+const removeVoucher = () => {
+  router.delete(`/penjualan/${props.order.id}/voucher`, {
+    preserveScroll: true,
+  });
+};
 
 const startEdit = (field) => (editing.value[field] = true);
 
@@ -648,7 +676,32 @@ const saveInfoEdited = () => {
                   </template>
 
                   <!-- VIEW MODE -->
-                  <span v-else>-Rp {{ formatID(order.discount) }}</span>
+                  <span v-else>-Rp {{ formatID(manualDiscount) }}</span>
+                </div>
+              </div>
+              <div class="flex justify-between">
+                <span>Voucher :</span>
+
+                <div class="flex items-center gap-2">
+                  <template v-if="order.voucher_code">
+                    <span class="text-xs font-semibold">{{ order.voucher_code }}</span>
+                    <span>-Rp {{ formatID(order.voucher_discount) }}</span>
+                    <button @click="removeVoucher">
+                      <X class="w-4 h-4 text-red-600" />
+                    </button>
+                  </template>
+
+                  <template v-else>
+                    <Input
+                      class="w-28 h-7 uppercase"
+                      v-model="voucherCode"
+                      placeholder="KODE"
+                      @keydown.enter="applyVoucher"
+                    />
+                    <button @click="applyVoucher">
+                      <Check class="w-4 h-4 text-green-600" />
+                    </button>
+                  </template>
                 </div>
               </div>
               <div class="flex justify-between">

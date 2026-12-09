@@ -80,6 +80,38 @@
           <Textarea v-model="notes" rows="2" />
         </div>
 
+        <!-- Voucher -->
+        <div>
+          <label class="block text-sm mb-1">Voucher</label>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              v-model="voucherCode"
+              placeholder="Kode voucher"
+              class="p-2 border rounded w-full uppercase"
+              @keyup.enter="applyVoucher"
+            />
+            <button
+              class="px-3 border rounded whitespace-nowrap disabled:opacity-50"
+              :disabled="voucherLoading"
+              @click="applyVoucher"
+            >
+              Pakai
+            </button>
+            <button
+              v-if="voucher"
+              class="px-3 border rounded whitespace-nowrap"
+              @click="removeVoucher"
+            >
+              Hapus
+            </button>
+          </div>
+          <p v-if="voucherError" class="text-xs text-red-600 mt-1">{{ voucherError }}</p>
+          <p v-if="voucher" class="text-xs text-green-600 mt-1">
+            Voucher {{ voucher.code }}: -Rp {{ formatPrice(voucher.discount) }}
+          </p>
+        </div>
+
         <!-- Diskon, Biaya+, Pajak -->
         <div class="w-full grid grid-cols-3 gap-2">
           <div>
@@ -150,6 +182,9 @@
             <div>Rp {{ formatPrice(subTotal) }}</div>
           </div>
           <div class="flex justify-between"><div>Diskon</div><div>Rp {{ formatPrice(discount) }}</div></div>
+          <div v-if="voucher" class="flex justify-between">
+            <div>Voucher {{ voucher.code }}</div><div>-Rp {{ formatPrice(voucher.discount) }}</div>
+          </div>
           <div class="flex justify-between"><div>Biaya+</div><div>Rp {{ formatPrice(charge) }}</div></div>
           <div class="flex justify-between"><div>Pajak</div><div>Rp {{ formatPrice(tax) }}</div></div>
           <div class="flex justify-between pb-2 font-medium"><div>Grand total</div><div>Rp {{ formatPrice(gTotal) }}</div></div>
@@ -225,6 +260,10 @@ const discount = ref(Number(readLS("pos_last_discount", 0)));
 const charge = ref(Number(readLS("pos_last_charge", 0)));
 const tax = ref(Number(readLS("pos_last_tax", 0)));
 const paidAmount = ref(Number(readLS("pos_last_paid", 0)));
+const voucherCode = ref("");
+const voucher = ref(null);
+const voucherError = ref("");
+const voucherLoading = ref(false);
 const notes = ref(props.notes?.trim() || "");
 const paymentMethod = ref(props.paymentMethod?.trim() || "cash");
 const orderType = ref(props.orderType?.trim() || null);
@@ -326,7 +365,8 @@ watch(customerID, v => {
 
 // --- Computed ---
 const subTotal = computed(() => (props.items || []).reduce((s, i) => s + safeNumber(i.subtotal), 0));
-const gTotal = computed(() => subTotal.value - discount.value + charge.value + tax.value);
+const voucherDiscount = computed(() => Number(voucher.value?.discount ?? 0));
+const gTotal = computed(() => subTotal.value - discount.value - voucherDiscount.value + charge.value + tax.value);
 const changeAmount = computed(() => paidAmount.value - gTotal.value);
 
 // --- Options ---
@@ -361,6 +401,50 @@ const isGeneralCustomer = computed(() => {
   return name === "supplier umum" || name === "customer umum" || name === "pengguna umum";
 });
 
+// --- Voucher ---
+async function applyVoucher() {
+  voucherError.value = "";
+
+  if (!voucherCode.value.trim()) {
+    voucher.value = null;
+    return;
+  }
+
+  voucherLoading.value = true;
+
+  try {
+    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content");
+    const res = await fetch("/pos/voucher", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "Accept": "application/json", "X-CSRF-TOKEN": token },
+      body: JSON.stringify({ code: voucherCode.value.trim(), sub_total: subTotal.value }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok || !data.ok) {
+      voucher.value = null;
+      voucherError.value = data.message || "Voucher tidak bisa dipakai.";
+      return;
+    }
+
+    voucher.value = data;
+    toast.success(`Voucher ${data.code} dipakai`);
+  } catch (e) {
+    voucher.value = null;
+    voucherError.value = "Gagal cek voucher.";
+  } finally {
+    voucherLoading.value = false;
+  }
+}
+
+function removeVoucher() {
+  voucher.value = null;
+  voucherCode.value = "";
+  voucherError.value = "";
+}
+
 // --- Submit Checkout ---
 async function submitCheckout() {
   // if (isGeneralCustomer.value && !userAlias.value.trim()) {
@@ -385,6 +469,7 @@ async function submitCheckout() {
     grand_total: gTotal.value,
     paid_amount: paidAmount.value,
     change_amount: changeAmount.value,
+    voucher_code: voucher.value?.code ?? null,
     items: props.items || [],
   };
 
@@ -426,6 +511,7 @@ async function submitCheckout() {
       charge.value = 0;
       tax.value = 0;
       paidAmount.value = 0;
+      removeVoucher();
 
       toast.success(
         `Berhasil 🎉 (Antrian: #${data.order_antrian})`,
