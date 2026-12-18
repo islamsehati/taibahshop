@@ -236,6 +236,7 @@ const props = defineProps({
   paymentMethod: String,
   date: String,
   orderType: String,
+  userAlias: String,
 });
 
 const emit = defineEmits([
@@ -246,6 +247,7 @@ const emit = defineEmits([
   "update:paymentMethod",
   "update:date",
   "update:orderType",
+  "update:userAlias",
 ]);
 
 // --- State (gabungkan props → localStorage → default) ---
@@ -292,6 +294,24 @@ watch(discount, v => localStorage.setItem("pos_last_discount", safeNumber(v)), {
 watch(charge, v => localStorage.setItem("pos_last_charge", safeNumber(v)), { immediate: true });
 watch(tax, v => localStorage.setItem("pos_last_tax", safeNumber(v)), { immediate: true });
 watch(paidAmount, v => localStorage.setItem("pos_last_paid", safeNumber(v)), { immediate: true });
+
+watch(userAlias, v => {
+  const val = v || "";
+
+  if (val !== props.userAlias) {
+    emit("update:userAlias", val);
+  }
+});
+
+watch(
+  () => props.userAlias,
+  v => {
+    if (typeof v === "string") {
+      userAlias.value = v;
+    }
+  },
+  { immediate: true }
+);
 
 watch(
   () => props.customerID,

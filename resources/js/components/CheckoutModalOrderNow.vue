@@ -29,9 +29,6 @@
           placeholder="Pesan Atas Nama siapa?"
           :class="customerNameError ? 'border-red-500' : ''"
         />
-        <p v-if="customerNameError" class="text-red-500 text-xs -mt-2">
-          Nama customer wajib diisi.
-        </p>
 
         <!-- Tanggal & Waktu -->
         <div>
@@ -292,16 +289,7 @@ const customerNameError = ref(false);
 //
 async function submitCheckout() {
 
-  // Validasi nama customer
-  if (!customerName.value || customerName.value.trim() === "") {
-    toast.error("Nama customer wajib diisi", {
-      description: "Silakan masukkan nama customer sebelum checkout."
-    });
-    customerNameError.value = true;   // ← pasang error
-    return; // ← STOP eksekusi
-  } else {
-    customerNameError.value = false;  // ← reset bila valid
-  }
+  customerNameError.value = false;
 
   if (!date.value) {
     toast.error("Tanggal dan waktu wajib diisi", {
@@ -348,15 +336,11 @@ async function submitCheckout() {
   const user = props.userName?.trim()
   const customer = customerName.value?.trim()
 
-  let pesanAtasNama = "-"
-
-  if (user && customer) {
-    pesanAtasNama = `${user} (member) - atas nama ${customer}`
-  } else if (user) {
-    pesanAtasNama = `${user} (member)`
-  } else if (customer) {
-    pesanAtasNama = customer
-  }
+  // Member pakai username + (member), tanpa login = Customer Umum
+  const customerBase = user ? `${user} (member)` : "Customer Umum"
+  const pesanAtasNama = customer
+    ? `${customerBase} - atas nama ${customer}`
+    : customerBase
 
   // Template Pesan WhatsApp
   const message =

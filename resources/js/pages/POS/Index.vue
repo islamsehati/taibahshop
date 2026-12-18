@@ -331,6 +331,7 @@
       v-model:paymentMethod="checkoutPaymentMethod"
       v-model:date="checkoutDate"
       v-model:orderType="checkoutOrderType"
+      v-model:userAlias="checkoutUserAlias"
       :items="cartItems"
       :users="users"
       @done="onCheckoutDone"
@@ -518,6 +519,7 @@ const checkoutNotes = ref("");
 const checkoutPaymentMethod = ref("cash");
 const checkoutDate = ref("");
 const checkoutOrderType = ref("");
+const checkoutUserAlias = ref("");
 
 const groups = ["A","B","C","D","E","F","G"];
 const activeGroup = ref(localStorage.getItem("pos_cart_activeGroup") || "A");
@@ -727,22 +729,33 @@ function extractOrderBlock(text) {
   return match ? match[1].trim() : "";
 }
 
-// Ambil username customer jika bertipe member
-function extractMemberUsername(text) {
-  if (typeof text !== "string") return null;
+// Ambil data customer: username member, tipe umum, atas nama, dan nama polos
+function extractCustomerInfo(text) {
+  if (typeof text !== "string") return { member: null, umum: false, alias: null, plain: null };
 
   const clean = text
     .replace(/\r\n/g, "\n")
     .replace(/\r/g, "\n")
     .trim();
 
-  const match = clean.match(
-    /Customer\s*:\s*([^\n(]+)\s*\(\s*member\s*\)/i
-  );
+  const match = clean.match(/Customer\s*:\s*([^\n]+)/i);
+  if (!match) return { member: null, umum: false, alias: null, plain: null };
 
-  if (!match) return null;
+  const line = match[1].trim();
+  const memberMatch = line.match(/^(.+?)\s*\(\s*member\s*\)/i);
+  const aliasMatch = line.match(/-\s*atas nama\s+(.+)$/i);
 
-  return match[1].trim();
+  const member = memberMatch ? memberMatch[1].trim() : null;
+  let alias = aliasMatch ? aliasMatch[1].trim() : null;
+  let umum = /customer umum/i.test(line);
+  let plain = null;
+
+  // Format lama: "Customer : Zahara" = nama atas nama, customer umum
+  if (!member && !alias && !umum && line && line !== "-") {
+    plain = line;
+  }
+
+  return { member, umum, alias, plain };
 }
 
 
@@ -844,12 +857,13 @@ function parseOrderItems(block) {
     if (!skuMatch) continue;
 
     const sku = skuMatch[1];
+    const name = nameLine.slice(sku.length).trim();
 
     // === AMBIL QTY ===
     const qtyMatch = qtyLine?.match(/x\s*(\d+)/i);
     const qty = qtyMatch ? Number(qtyMatch[1]) : 1;
 
-    items.push({ sku, qty });
+    items.push({ sku, name, qty });
   }
 
   return items;
@@ -869,17 +883,41 @@ function similarity(a, b) {
   return matches / a.split(" ").length;
 }
 
-function findBestMatch(sku, products) {
+function findBestMatch(sku, nameText, products) {
+  const s = String(sku || "").trim().toLowerCase();
+  const n = String(nameText || "").trim().toLowerCase();
+
+  // 1. SKU sama persis
+  const exactSku = products.find(
+    p => String(p.sku || "").trim().toLowerCase() === s
+  );
+  if (exactSku) return exactSku;
+
+  // 2. Nama produk sama persis
+  if (n) {
+    const exactName = products.find(
+      p => String(p.name || "").trim().toLowerCase() === n
+    );
+    if (exactName) return exactName;
+  }
+
+  // 3. Cadangan: skor kemiripan, utamakan yang panjangnya paling dekat
   let best = null;
-  let bestScore = 0;
+  let bestScore = -1;
 
   for (const p of products) {
-    const score = similarity(sku, p.sku);
+    const pSku = String(p.sku || "").toLowerCase();
+    const pName = String(p.name || "").toLowerCase();
+    const score =
+      Math.max(similarity(s, pSku), n ? similarity(n, pName) : 0) -
+      Math.abs((n || s).length - Math.max(pSku.length, pName.length)) / 1000;
+
     if (score > bestScore) {
       bestScore = score;
       best = p;
     }
   }
+
   return best;
 }
 
@@ -902,7 +940,7 @@ function onImportOrder(orderText) {
   const items = parseOrderItems(block);
 
   items.forEach(item => {
-    const best = findBestMatch(item.sku, props.allProductForText);
+    const best = findBestMatch(item.sku, item.name, props.allProductForText);
     if (!best) return;
     addToCart(best);
     updateCartQty({ product: best, quantity_mins: item.qty });
@@ -925,16 +963,38 @@ function onImportOrder(orderText) {
   checkoutPaymentMethod.value = extractPayment(orderText) || "cash";
   checkoutOrderType.value = extractOrderType(orderText) ?? null;
 
-  // ===== MEMBER CUSTOMER AUTO SELECT =====
-  const memberUsername = extractMemberUsername(orderText);
+  // ===== CUSTOMER AUTO SELECT =====
+  const customerInfo = extractCustomerInfo(orderText);
+
+  let memberUsername = customerInfo.member;
+
+  // Nama polos: coba cocokkan username dulu
+  if (!memberUsername && customerInfo.plain) {
+    if (findUserByUsername(customerInfo.plain, props.users)) {
+      memberUsername = customerInfo.plain;
+    }
+  }
 
   if (memberUsername) {
     const user = findUserByUsername(memberUsername, props.users);
 
     if (user) {
       checkoutCustomerID.value = user.id;
-    } 
+    }
+  } else if (customerInfo.umum || customerInfo.plain || customerInfo.alias) {
+    const umum = props.users?.find(
+      u => u.name?.toLowerCase() === "customer umum"
+    );
+
+    if (umum) {
+      checkoutCustomerID.value = umum.id;
+    }
   }
+
+  // Atas nama: dari "- atas nama X", atau nama polos yang bukan username member
+  checkoutUserAlias.value =
+    customerInfo.alias ||
+    (customerInfo.plain && !memberUsername ? customerInfo.plain : "");
 
 
 }
