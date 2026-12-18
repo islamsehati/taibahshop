@@ -46,7 +46,7 @@ function formatDateForInput(dateStr) {
 }
 
 watch(() => props.payment, (v) => {
-  const raw = v?.nominal_mins ?? 0;
+  const raw = Math.max(0, Number(v?.nominal_mins ?? 0) || 0);
 
   form.value = {
     payment_method: v?.payment_method ?? '',
@@ -73,7 +73,9 @@ function formatRupiah(value) {
 }
 
 function parseNumber(value) {
-  return Number(String(value).replace(/\./g, '').replace(/,/g, '')) || 0;
+  // Hanya ambil digit, jadi tanda minus dan karakter lain tidak ikut terbaca
+  const digits = String(value).replace(/[^0-9]/g, '');
+  return digits ? Number(digits) : 0;
 }
 
 watch(nominalDisplay, (v) => {
@@ -83,6 +85,9 @@ watch(nominalDisplay, (v) => {
 });
 
 function handleSave() {
+  const raw = parseNumber(nominalDisplay.value);
+  form.value.nominal_mins = raw; // dijamin >= 0
+  nominalDisplay.value = formatRupiah(raw);
   emit('save', form.value)
 }
 

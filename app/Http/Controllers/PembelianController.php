@@ -1004,7 +1004,7 @@ public function destroyItem(OrderItem $item)
     {
         $data = $request->validate([
             'payment_method' => 'required|string',
-            'nominal_mins' => 'nullable|numeric',
+            'nominal_mins' => 'nullable|numeric|min:0',
             'date' => 'required|date',
         ]);
 
@@ -1047,7 +1047,7 @@ public function destroyItem(OrderItem $item)
 
         $data = $request->validate([
             'payment_method' => 'required|string',
-            'nominal_mins'   => 'nullable|numeric',
+            'nominal_mins'   => 'nullable|numeric|min:0',
             'date'           => 'required|date',
         ]);
 

@@ -955,7 +955,7 @@ public function destroy(Order $order)
 
         $data = $request->validate([
             'payment_method' => 'required|string',
-            'nominal_plus' => 'nullable|numeric',
+            'nominal_plus' => 'nullable|numeric|min:0',
             'date' => 'required|date',
         ]);
 
@@ -1014,7 +1014,7 @@ public function destroy(Order $order)
 
         $data = $request->validate([
             'payment_method' => 'required|string',
-            'nominal_plus'   => 'nullable|numeric',
+            'nominal_plus'   => 'nullable|numeric|min:0',
             'date'           => 'required|date',
         ]);
 
