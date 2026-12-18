@@ -20,11 +20,17 @@ class ProductController extends Controller
 
     public function show(Product $product)
     {
+        if (! $product->is_active || ! $product->is_public) {
+            abort(404);
+        }
+
         $product->load(['categories', 'brand', 'branch']); // pastikan relasi sudah diset di model
         $variants = Product::where('group', $product->group)
             ->whereNotNull('group')        // Pastikan tidak NULL
             ->where('group', '!=', '')     // Pastikan bukan string kosong
             ->where('branch_id', $product->branch_id)
+            ->where('is_active', true)
+            ->where('is_public', true)
             ->orderBy('name')
             ->get();
         $relatedProducts = Product::where('id', '!=', $product->id)->where('is_active', true)->where('is_public', true)

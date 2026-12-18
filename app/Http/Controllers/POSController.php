@@ -102,13 +102,10 @@ class POSController extends Controller
             'type' => 'required|in:dine_in,self_pickup,delivery,dine_in_m,self_pickup_m,delivery_m',
             'notes' => 'nullable|string',
             'payment_method' => 'required|string',
-            'sub_total' => 'required|numeric|min:0',
             'discount' => 'required|numeric|min:0',
             'charge' => 'required|numeric|min:0',
             'tax' => 'required|numeric|min:0',
-            'grand_total' => 'required|numeric|min:0',
             'paid_amount' => 'required|numeric|min:0',
-            'change_amount' => 'required|numeric',
             'items' => 'required|array|min:1',
             'items.*.product_id' => [
                 'nullable',
@@ -246,24 +243,6 @@ class POSController extends Controller
                     ->whereNotNull('product_id')
                     ->groupBy('product_id')
                     ->map(fn ($rows) => $rows->sum('quantity_mins'));
-
-                // VALIDASI STOK SAJA (karena decrement dilakukan di DB)
-                foreach ($qtyPerProduct as $productId => $totalQty) {
-
-                    $product = $products->get($productId);
-
-                    if (! $product) {
-                        throw ValidationException::withMessages([
-                            'items' => 'Product tidak ditemukan',
-                        ]);
-                    }
-
-                    if ((float) $product->stock < $totalQty) {
-                        throw ValidationException::withMessages([
-                            'items' => "Stok {$product->name} tidak mencukupi",
-                        ]);
-                    }
-                }
 
                 /**
                  * SIMPAN ORDER ITEMS (loop terpisah)

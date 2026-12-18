@@ -138,7 +138,7 @@ checkout.form = checkoutForm
 
 /**
 * @see \App\Http\Controllers\POSController::voucher
-* @see app/Http/Controllers/POSController.php:381
+* @see app/Http/Controllers/POSController.php:360
 * @route '/pos/voucher'
 */
 export const voucher = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -153,7 +153,7 @@ voucher.definition = {
 
 /**
 * @see \App\Http\Controllers\POSController::voucher
-* @see app/Http/Controllers/POSController.php:381
+* @see app/Http/Controllers/POSController.php:360
 * @route '/pos/voucher'
 */
 voucher.url = (options?: RouteQueryOptions) => {
@@ -162,7 +162,7 @@ voucher.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\POSController::voucher
-* @see app/Http/Controllers/POSController.php:381
+* @see app/Http/Controllers/POSController.php:360
 * @route '/pos/voucher'
 */
 voucher.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +172,7 @@ voucher.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\POSController::voucher
-* @see app/Http/Controllers/POSController.php:381
+* @see app/Http/Controllers/POSController.php:360
 * @route '/pos/voucher'
 */
 const voucherForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -182,7 +182,7 @@ const voucherForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =
 
 /**
 * @see \App\Http\Controllers\POSController::voucher
-* @see app/Http/Controllers/POSController.php:381
+* @see app/Http/Controllers/POSController.php:360
 * @route '/pos/voucher'
 */
 voucherForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

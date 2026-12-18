@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class SyncApiController extends Controller
 {
@@ -24,7 +25,10 @@ class SyncApiController extends Controller
                     $q->where('class', 'like', '%customer%')
                     ->orWhere('class', 'like', '%Customer%');
                 })
-                ->where('branch_id', $user->branch_id)
+                ->where(function ($q) use ($user) {
+                    $q->where('branch_id', $user->branch_id)
+                        ->orWhereNull('branch_id');
+                })
                 ->where('id', '!=', $user->id)
                 ->whereNull('deleted_at')
                 ->get();
@@ -94,7 +98,14 @@ class SyncApiController extends Controller
                 'paid_amount' => 'required|numeric',
                 'change_amount' => 'required|numeric',
                 'items' => 'required|array|min:1',
-                'items.*.slug'         => 'nullable|string|exists:products,slug',
+                'items.*.slug'         => [
+                    'nullable',
+                    'string',
+                    Rule::exists('products', 'slug')->where(
+                        fn ($q) => $q->where('branch_id', $request->user()->branch_id)
+                            ->whereNull('deleted_at')
+                    ),
+                ],
                 'items.*.product_id'   => 'nullable|integer',
                 'items.*.name' => 'required|string',
                 'items.*.price' => 'required|numeric|min:0',
@@ -178,16 +189,6 @@ class SyncApiController extends Controller
 
             $order = DB::transaction(function () use ($payload) {
                 $user = Auth::user();
-
-                // Ambil Produk & Lock
-                $productIds = collect($payload['items'])->pluck('product_id')->filter()->unique()->values();
-                $products = $productIds->isNotEmpty() 
-                    ? Product::whereIn('id', $productIds)
-                        ->where('branch_id', $user->branch_id)
-                        ->lockForUpdate()
-                        ->get()
-                        ->keyBy('id') 
-                    : collect();
 
                 // Hitung Antrian Lokal Cabang
                 $queue = Order::where('branch_id', $user->branch_id)
@@ -327,6 +328,12 @@ class SyncApiController extends Controller
                 'synced_payment_ids' => collect($payload['payments'] ?? [])->pluck('id')->filter()->values()->toArray(),
             ], 200);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'ok' => false,
+                'message' => collect($e->errors())->flatten()->first(),
+                'errors' => $e->errors(),
+            ], 422);
         } catch (\Throwable $e) {
             Log::error("ERROR UPLOAD ORDER: " . $e->getMessage());
             return response()->json(['ok' => false, 'message' => $e->getMessage()], 500);

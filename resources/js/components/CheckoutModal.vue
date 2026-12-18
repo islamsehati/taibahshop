@@ -523,7 +523,7 @@ async function submitCheckout() {
     }
   } catch (e) {
     console.error(e);
-    toast.error("Gagal kirim checkout");
+    toast.error(e?.message || "Gagal kirim checkout");
   }
 }
 </script>
