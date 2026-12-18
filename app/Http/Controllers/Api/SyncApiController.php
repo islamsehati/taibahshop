@@ -24,6 +24,7 @@ class SyncApiController extends Controller
                     $q->where('class', 'like', '%customer%')
                     ->orWhere('class', 'like', '%Customer%');
                 })
+                ->where('branch_id', $user->branch_id)
                 ->where('id', '!=', $user->id)
                 ->whereNull('deleted_at')
                 ->get();
@@ -120,7 +121,9 @@ class SyncApiController extends Controller
             ]);
 
             // 2. Cek Duplikat (Idempotency) sebelum transaksi
-            $existingOrder = Order::where('code', $payload['code'])->first();
+            $existingOrder = Order::where('code', $payload['code'])
+                ->where('branch_id', $request->user()->branch_id)
+                ->first();
 
             if ($existingOrder) {
                 // Order sudah ada → proses hanya payment yang belum sync
@@ -131,20 +134,27 @@ class SyncApiController extends Controller
                         // Skip payment yang sudah sync
                         if (isset($pm['is_synced']) && $pm['is_synced'] == 1) continue;
 
+                        $paymentMethod = $pm['payment_method'] ?? '';
+                        $nominalPlus = (float) ($pm['nominal_plus'] ?? 0);
+                        $nominalMins = max((float) ($pm['nominal_mins'] ?? 0), 0);
+                        $paymentDate = ! empty($pm['date'])
+                            ? Carbon::parse($pm['date'])->toDateTimeString()
+                            : $existingOrder->date;
+
                         $cashPayment = $existingOrder->payments()->create([
                             'mutation_type'  => 'Penjualan',
                             'currency'       => 'IDR',
-                            'payment_method' => $pm['payment_method'],
-                            'debit_akun'     => $this->resolveAkunCashBank($pm['payment_method']),
+                            'payment_method' => $paymentMethod,
+                            'debit_akun'     => $this->resolveAkunCashBank($paymentMethod),
                             'kredit_akun'    => 'NR-DB Piutang Penjualan',
-                            'nominal_plus'   => $pm['nominal_plus'] ?? 0,
-                            'nominal_mins'   => ($pm['nominal_mins'] ?? 0) > 0 ? $pm['nominal_mins'] : 0,
-                            'nominal'        => ($pm['nominal_plus'] ?? 0) - max($pm['nominal_mins'] ?? 0, 0),
+                            'nominal_plus'   => $nominalPlus,
+                            'nominal_mins'   => $nominalMins,
+                            'nominal'        => $nominalPlus - $nominalMins,
                             'user_id'        => $existingOrder->user_id,
                             'created_by'     => $pm['created_by'] ?? Auth::id(),
                             'updated_by'     => $pm['updated_by'] ?? Auth::id(),
                             'branch_id'      => $existingOrder->branch_id,
-                            'date'           => Carbon::parse($pm['date'])->toDateTimeString(),
+                            'date'           => $paymentDate,
                             'notes'          => $pm['notes'] ?? null,
                         ]);
                         $this->applyPaymentMutation($cashPayment);
@@ -172,7 +182,11 @@ class SyncApiController extends Controller
                 // Ambil Produk & Lock
                 $productIds = collect($payload['items'])->pluck('product_id')->filter()->unique()->values();
                 $products = $productIds->isNotEmpty() 
-                    ? Product::whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id') 
+                    ? Product::whereIn('id', $productIds)
+                        ->where('branch_id', $user->branch_id)
+                        ->lockForUpdate()
+                        ->get()
+                        ->keyBy('id') 
                     : collect();
 
                 // Hitung Antrian Lokal Cabang
@@ -188,7 +202,7 @@ class SyncApiController extends Controller
                     'code' => $payload['code'], // <--- PAKAI KODE DARI FLUTTER
                     'q' => $queue,
                     'status' => 'new',
-                    'notes' => $payload['notes'],
+                    'notes' => $payload['notes'] ?? null,
                     'payment_method' => $payload['payment_method'],
                     'sub_total' => $payload['sub_total'],
                     'discount' => $payload['discount'],
@@ -210,7 +224,11 @@ class SyncApiController extends Controller
                 // Ambil products by slug (bukan by id)
                 $slugs = collect($payload['items'])->pluck('slug')->filter()->unique()->values();
                 $products = $slugs->isNotEmpty()
-                    ? Product::whereIn('slug', $slugs)->lockForUpdate()->get()->keyBy('slug')
+                    ? Product::whereIn('slug', $slugs)
+                        ->where('branch_id', $user->branch_id)
+                        ->lockForUpdate()
+                        ->get()
+                        ->keyBy('slug')
                     : collect();
 
                 // Simpan Item & Kurangi Stok
@@ -227,8 +245,8 @@ class SyncApiController extends Controller
                         'totalcost'   => ($product?->cost ?? 0) * $it['quantity_mins'],
                         'totalweight' => ($product?->weight ?? 0) * $it['quantity_mins'],
                         'user_id'    => $order->user_id,
-                        'created_by' => $it['created_by'],
-                        'updated_by' => $it['updated_by'],
+                        'created_by' => $it['created_by'] ?? $user->id,
+                        'updated_by' => $it['updated_by'] ?? $user->id,
                         'branch_id'  => $order->branch_id,
                         'date'       => $order->date,
                     ]);
@@ -270,21 +288,28 @@ class SyncApiController extends Controller
                 $this->applyPaymentMutation($piutangPayment);
 
                 // 3. Kas/Bank
-                foreach ($payload['payments'] as $pm) {
+                foreach (($payload['payments'] ?? []) as $pm) {
+                    $paymentMethod = $pm['payment_method'] ?? '';
+                    $nominalPlus = (float) ($pm['nominal_plus'] ?? 0);
+                    $nominalMins = max((float) ($pm['nominal_mins'] ?? 0), 0);
+                    $paymentDate = ! empty($pm['date'])
+                        ? Carbon::parse($pm['date'])->toDateTimeString()
+                        : $order->date;
+
                     $cashPayment = $order->payments()->create([
                         'mutation_type' => 'Penjualan',
                         'currency' => 'IDR',
-                        'payment_method' => $pm['payment_method'],
-                        'debit_akun' => $this->resolveAkunCashBank($pm['payment_method']),
+                        'payment_method' => $paymentMethod,
+                        'debit_akun' => $this->resolveAkunCashBank($paymentMethod),
                         'kredit_akun' => 'NR-DB Piutang Penjualan',
-                        'nominal_plus' => $pm['nominal_plus'],
-                        'nominal_mins' => $pm['nominal_mins'] > 0 ? $pm['nominal_mins'] : 0,
-                        'nominal' => $pm['nominal_plus'] - max($pm['nominal_mins'], 0),
+                        'nominal_plus' => $nominalPlus,
+                        'nominal_mins' => $nominalMins,
+                        'nominal' => $nominalPlus - $nominalMins,
                         'user_id' => $order->user_id,
-                        'created_by' => $pm['created_by'],
-                        'updated_by' => $pm['updated_by'],
+                        'created_by' => $pm['created_by'] ?? $user->id,
+                        'updated_by' => $pm['updated_by'] ?? $user->id,
                         'branch_id'  => $order->branch_id,
-                        'date' => Carbon::parse($pm['date'])->toDateTimeString(),
+                        'date' => $paymentDate,
                         'notes' => $pm['notes'] ?? null,
                     ]);
                     $this->applyPaymentMutation($cashPayment);
@@ -299,7 +324,7 @@ class SyncApiController extends Controller
                 'message' => 'Order berhasil sinkron',
                 'order_id' => $order->id,
                 'order_antrian' => $order->q,
-                'synced_payment_ids' => collect($payload['payments'])->pluck('id')->filter()->values()->toArray(),
+                'synced_payment_ids' => collect($payload['payments'] ?? [])->pluck('id')->filter()->values()->toArray(),
             ], 200);
 
         } catch (\Throwable $e) {

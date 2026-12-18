@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Carbon\Carbon;
 
@@ -275,6 +276,10 @@ public function store(Request $request)
  ====================== */
 public function edit(Journal $journal)
 {
+    if ((int) $journal->branch_id !== (int) Auth::user()->branch_id) {
+        abort(403, 'Journal milik cabang lain.');
+    }
+
     // Ambil payment terkait (diasumsikan 1 journal = 1 payment)
     $payment = $journal->payments()->firstOrFail();
 
@@ -303,6 +308,14 @@ public function edit(Journal $journal)
  ====================== */
 public function update(Request $request, Journal $journal)
 {
+    if ((int) $journal->branch_id !== (int) Auth::user()->branch_id) {
+        abort(403, 'Journal milik cabang lain.');
+    }
+
+    if ($journal->pair_journal_id || $journal->transfer_type) {
+        return back()->with('error', 'Journal transfer tidak boleh diubah lewat menu ini');
+    }
+
     $validated = $request->validate([
         'date' => ['required', 'date_format:Y-m-d\TH:i'],
         'user_id'    => 'required|exists:users,id',
@@ -319,6 +332,11 @@ public function update(Request $request, Journal $journal)
         return back()->withErrors([
             'debit_akun' => 'Akun debit dan kredit tidak boleh sama',
         ]);
+    }
+
+    $stringToSearch = 'NR-DB CASH / BANK';
+    if (str_contains($validated['debit_akun'], $stringToSearch) && str_contains($validated['kredit_akun'], $stringToSearch)) {
+        return back()->with('error', 'Transfer tidak bisa di lakukan disini');
     }
 
     DB::beginTransaction();
@@ -385,6 +403,10 @@ public function update(Request $request, Journal $journal)
      ====================== */
 public function destroy(Journal $journal)
 {
+    if ((int) $journal->branch_id !== (int) Auth::user()->branch_id) {
+        abort(403, 'Journal milik cabang lain.');
+    }
+
     // ===============================
     // 🔒 BLOCK JOURNAL TRANSFER
     // ===============================
@@ -924,8 +946,11 @@ protected function accounts(): array
      ====================== */
     private function resolveAkunCashBank(string $paymentMethod): string
     {
-        preg_match('/\(([^)]+)\)/', strtolower($paymentMethod), $matches);
-        return $matches[1] ?? null;
+        if (preg_match('/NR-DB CASH \/ BANK \(([^)]+)\)/i', $paymentMethod, $matches)) {
+            return strtolower(trim($matches[1]));
+        }
+
+        return '';
     }
 
     private function applyPaymentMutation(Payment $payment)
@@ -1002,26 +1027,32 @@ public function transfer()
 
 public function createTransfer(Request $request)
 {
+    $allowedAccounts = array_column($this->accounts(), 'code');
+    $partnerId = Auth::user()->branch?->partner_id;
+
     $validated = $request->validate([
         'date' => ['required', 'date_format:Y-m-d\TH:i'],
         'description' => ['required', 'string'],
         'nominal' => ['required', 'numeric', 'min:1'],
 
         // 🔑 USER INPUT (FINAL)
-        'source_cash_account' => ['required', 'string'],
-        'target_cash_account' => ['required', 'string'],
+        'source_cash_account' => ['required', 'string', Rule::in($allowedAccounts)],
+        'target_cash_account' => ['required', 'string', Rule::in($allowedAccounts)],
 
-        'target_branch_id' => ['required', 'exists:branches,id'],
+        'target_branch_id' => [
+            'required',
+            Rule::exists('branches', 'id')->where('partner_id', $partnerId),
+        ],
     ]);
 
     $sourceBranch = Auth::user()->branch_id;
-    $targetBranch = $validated['target_branch_id'];
+    $targetBranch = (int) $validated['target_branch_id'];
 
-    // if ($sourceBranch == $targetBranch) {
-    //     return back()->withErrors([
-    //         'target_branch_id' => 'Cabang tujuan tidak boleh sama'
-    //     ]);
-    // }
+    if ((int) $sourceBranch === $targetBranch) {
+        return back()->withErrors([
+            'target_branch_id' => 'Cabang tujuan tidak boleh sama',
+        ]);
+    }
 
     DB::transaction(function () use ($validated, $sourceBranch, $targetBranch) {
 
@@ -1103,6 +1134,157 @@ public function createTransfer(Request $request)
         ->with('success', 'Transfer antar cabang berhasil');
 }
 
+
+
+public function editTransfer(Journal $journal)
+{
+    $outJournal = $this->resolveEditableTransfer($journal);
+    $paymentOut = $outJournal->payments()->firstOrFail();
+    $pair = $outJournal->pair;
+    $pairPayment = $pair?->payments()->first();
+    $targetBranch = $pair?->branch;
+
+    $description = $this->extractTransferDescription(
+        $paymentOut->notes,
+        $targetBranch?->name
+    );
+
+    return Inertia::render('Journal/TransferEdit', [
+        'transfer' => [
+            'id'                  => $outJournal->id,
+            'date'                => $outJournal->date->format('Y-m-d\TH:i'),
+            'description'         => $description,
+            'nominal'             => $paymentOut->nominal,
+            'source_cash_account' => $paymentOut->kredit_akun,
+            'target_cash_account' => $pairPayment?->debit_akun ?? '',
+            'target_branch_name'  => $targetBranch?->name ?? '-',
+        ],
+        'accounts' => $this->accounts(),
+    ]);
+}
+
+
+public function updateTransfer(Request $request, Journal $journal)
+{
+    $outJournal = $this->resolveEditableTransfer($journal);
+    $pair = $outJournal->pair;
+
+    if (! $pair) {
+        abort(404, 'Journal pasangan tidak ditemukan');
+    }
+
+    $allowedAccounts = array_column($this->accounts(), 'code');
+
+    $validated = $request->validate([
+        'date' => ['required', 'date_format:Y-m-d\TH:i'],
+        'description' => ['required', 'string'],
+        'nominal' => ['required', 'numeric', 'min:1'],
+        'source_cash_account' => ['required', 'string', Rule::in($allowedAccounts)],
+        'target_cash_account' => ['required', 'string', Rule::in($allowedAccounts)],
+    ]);
+
+    DB::transaction(function () use ($outJournal, $pair, $validated) {
+        $trxDate = Carbon::createFromFormat('Y-m-d\TH:i', $validated['date']);
+        $sourceBranch = $outJournal->branch;
+        $targetBranch = $pair->branch;
+        $description = trim((string) ($validated['description'] ?? ''));
+        $sourceName = trim((string) ($sourceBranch?->name ?? ''));
+        $targetName = trim((string) ($targetBranch?->name ?? ''));
+
+        $outNotes = $targetName !== ''
+            ? $description . ' ke ' . $targetName
+            : $description;
+        $inNotes = $sourceName !== ''
+            ? '[TRANSFER MASUK] ' . $description . ' dari ' . $sourceName
+            : '[TRANSFER MASUK] ' . $description;
+
+        $paymentOut = $outJournal->payments()->firstOrFail();
+        $paymentIn = $pair->payments()->firstOrFail();
+
+        $this->rollbackPaymentMutation($paymentOut);
+        $this->rollbackPaymentMutation($paymentIn);
+
+        $outJournal->update([
+            'date' => $trxDate,
+            'updated_by' => Auth::id(),
+        ]);
+
+        $pair->update([
+            'date' => $trxDate,
+            'updated_by' => Auth::id(),
+        ]);
+
+        $paymentOut->update([
+            'date' => $trxDate,
+            'notes' => $outNotes,
+            'debit_akun' => 'NR-KR Transfer Antar Cabang',
+            'kredit_akun' => $validated['source_cash_account'],
+            'payment_method' => $this->resolveAkunCashBank($validated['source_cash_account']),
+            'nominal' => $validated['nominal'],
+            'updated_by' => Auth::id(),
+        ]);
+
+        $paymentIn->update([
+            'date' => $trxDate,
+            'notes' => $inNotes,
+            'debit_akun' => $validated['target_cash_account'],
+            'kredit_akun' => 'NR-KR Transfer Antar Cabang',
+            'payment_method' => $this->resolveAkunCashBank($validated['target_cash_account']),
+            'nominal' => $validated['nominal'],
+            'updated_by' => Auth::id(),
+        ]);
+
+        $this->applyPaymentMutation($paymentOut);
+        $this->applyPaymentMutation($paymentIn);
+    });
+
+    return redirect()
+        ->route('jurnal.index')
+        ->with('success', 'Transfer antar cabang berhasil diperbarui');
+}
+
+
+private function extractTransferDescription(?string $notes, ?string $targetBranchName): string
+{
+    $notes = trim((string) ($notes ?? ''));
+    if ($notes === '') {
+        return '';
+    }
+
+    $branchName = trim((string) ($targetBranchName ?? ''));
+    if ($branchName === '') {
+        return $notes;
+    }
+
+    $suffix = ' ke ' . $branchName;
+    if (str_ends_with($notes, $suffix)) {
+        return rtrim(substr($notes, 0, -strlen($suffix)));
+    }
+
+    return $notes;
+}
+
+
+private function resolveEditableTransfer(Journal $journal): Journal
+{
+    if (! $journal->pair_journal_id) {
+        abort(403, 'Ini bukan journal transfer');
+    }
+
+    if ($journal->transfer_type === 'in') {
+        $journal = $journal->pair ?? Journal::findOrFail($journal->pair_journal_id);
+    }
+
+    if ($journal->transfer_type !== 'out') {
+        abort(403, 'Hanya pengirim yang boleh mengubah transfer');
+    }
+
+    if ((int) $journal->branch_id !== (int) Auth::user()->branch_id) {
+        abort(403, 'Transfer hanya bisa diubah oleh pengirim');
+    }
+
+    return $journal;
+}
 
 
 public function destroyTransfer(Journal $journal)

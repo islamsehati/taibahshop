@@ -98,8 +98,8 @@ class PartnerAdminController extends Controller
                 'type'           => $partner->type,
                 'is_open'        => $partner->is_open,
                 'is_active'      => $partner->is_active,
-                'logo'           => $partner->logo ? asset($partner->logo) : null,
-                'image'          => $partner->image ? asset($partner->image) : null,
+                'logo'           => $partner->logo ? asset($this->imageUrl($partner->logo)) : null,
+                'image'          => $partner->image ? asset($this->imageUrl($partner->image)) : null,
                 'registered' => $partner->registered,   // ✅
                 'expires_on' => $partner->expires_on,   // ✅
             ],
@@ -135,10 +135,10 @@ public function update(Request $request, Partner $partner)
 
         // hapus logo lama
         if ($partner->logo) {
-            Storage::disk('public')->delete($partner->logo);
+            Storage::disk('public')->delete($this->storedPath($partner->logo));
         }
 
-        $data['logo'] = $request
+        $data['logo'] = '/storage/' . $request
             ->file('logo')
             ->store('partners/logo', 'public');
     }
@@ -148,10 +148,10 @@ public function update(Request $request, Partner $partner)
 
         // hapus image lama
         if ($partner->image) {
-            Storage::disk('public')->delete($partner->image);
+            Storage::disk('public')->delete($this->storedPath($partner->image));
         }
 
-        $data['image'] = $request
+        $data['image'] = '/storage/' . $request
             ->file('image')
             ->store('partners/image', 'public');
     }
@@ -171,11 +171,11 @@ public function update(Request $request, Partner $partner)
     public function destroy(Partner $partner)
     {
         if ($partner->logo) {
-            Storage::disk('public')->delete(str_replace('/storage/', '', $partner->logo));
+            Storage::disk('public')->delete($this->storedPath($partner->logo));
         }
 
         if ($partner->image) {
-            Storage::disk('public')->delete(str_replace('/storage/', '', $partner->image));
+            Storage::disk('public')->delete($this->storedPath($partner->image));
         }
 
         $partner->delete();
@@ -183,5 +183,16 @@ public function update(Request $request, Partner $partner)
         return redirect()
             ->route('admin.mitra.index')
             ->with('success', 'Partner berhasil dihapus');
+    }
+
+    private function storedPath(?string $path): string
+    {
+        return ltrim(str_replace('/storage/', '', (string) $path), '/');
+    }
+
+    private function imageUrl(?string $path): string
+    {
+        $clean = $this->storedPath($path);
+        return $clean === '' ? '' : '/storage/' . $clean;
     }
 }

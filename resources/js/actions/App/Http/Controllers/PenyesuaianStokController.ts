@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::index
-* @see app/Http/Controllers/PenyesuaianStokController.php:21
+* @see app/Http/Controllers/PenyesuaianStokController.php:22
 * @route '/penyesuaian-stok'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::index
-* @see app/Http/Controllers/PenyesuaianStokController.php:21
+* @see app/Http/Controllers/PenyesuaianStokController.php:22
 * @route '/penyesuaian-stok'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::index
-* @see app/Http/Controllers/PenyesuaianStokController.php:21
+* @see app/Http/Controllers/PenyesuaianStokController.php:22
 * @route '/penyesuaian-stok'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::index
-* @see app/Http/Controllers/PenyesuaianStokController.php:21
+* @see app/Http/Controllers/PenyesuaianStokController.php:22
 * @route '/penyesuaian-stok'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::index
-* @see app/Http/Controllers/PenyesuaianStokController.php:21
+* @see app/Http/Controllers/PenyesuaianStokController.php:22
 * @route '/penyesuaian-stok'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::index
-* @see app/Http/Controllers/PenyesuaianStokController.php:21
+* @see app/Http/Controllers/PenyesuaianStokController.php:22
 * @route '/penyesuaian-stok'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::index
-* @see app/Http/Controllers/PenyesuaianStokController.php:21
+* @see app/Http/Controllers/PenyesuaianStokController.php:22
 * @route '/penyesuaian-stok'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::create
-* @see app/Http/Controllers/PenyesuaianStokController.php:77
+* @see app/Http/Controllers/PenyesuaianStokController.php:78
 * @route '/penyesuaian-stok/create'
 */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::create
-* @see app/Http/Controllers/PenyesuaianStokController.php:77
+* @see app/Http/Controllers/PenyesuaianStokController.php:78
 * @route '/penyesuaian-stok/create'
 */
 create.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::create
-* @see app/Http/Controllers/PenyesuaianStokController.php:77
+* @see app/Http/Controllers/PenyesuaianStokController.php:78
 * @route '/penyesuaian-stok/create'
 */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -116,7 +116,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::create
-* @see app/Http/Controllers/PenyesuaianStokController.php:77
+* @see app/Http/Controllers/PenyesuaianStokController.php:78
 * @route '/penyesuaian-stok/create'
 */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -126,7 +126,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::create
-* @see app/Http/Controllers/PenyesuaianStokController.php:77
+* @see app/Http/Controllers/PenyesuaianStokController.php:78
 * @route '/penyesuaian-stok/create'
 */
 const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -136,7 +136,7 @@ const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::create
-* @see app/Http/Controllers/PenyesuaianStokController.php:77
+* @see app/Http/Controllers/PenyesuaianStokController.php:78
 * @route '/penyesuaian-stok/create'
 */
 createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -146,7 +146,7 @@ createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::create
-* @see app/Http/Controllers/PenyesuaianStokController.php:77
+* @see app/Http/Controllers/PenyesuaianStokController.php:78
 * @route '/penyesuaian-stok/create'
 */
 createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ create.form = createForm
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::print
-* @see app/Http/Controllers/PenyesuaianStokController.php:834
+* @see app/Http/Controllers/PenyesuaianStokController.php:874
 * @route '/penyesuaian-stok/{adjustmentStock}/print'
 */
 export const print = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -178,7 +178,7 @@ print.definition = {
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::print
-* @see app/Http/Controllers/PenyesuaianStokController.php:834
+* @see app/Http/Controllers/PenyesuaianStokController.php:874
 * @route '/penyesuaian-stok/{adjustmentStock}/print'
 */
 print.url = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -211,7 +211,7 @@ print.url = (args: { adjustmentStock: number | { id: number } } | [adjustmentSto
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::print
-* @see app/Http/Controllers/PenyesuaianStokController.php:834
+* @see app/Http/Controllers/PenyesuaianStokController.php:874
 * @route '/penyesuaian-stok/{adjustmentStock}/print'
 */
 print.get = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -221,7 +221,7 @@ print.get = (args: { adjustmentStock: number | { id: number } } | [adjustmentSto
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::print
-* @see app/Http/Controllers/PenyesuaianStokController.php:834
+* @see app/Http/Controllers/PenyesuaianStokController.php:874
 * @route '/penyesuaian-stok/{adjustmentStock}/print'
 */
 print.head = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -231,7 +231,7 @@ print.head = (args: { adjustmentStock: number | { id: number } } | [adjustmentSt
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::print
-* @see app/Http/Controllers/PenyesuaianStokController.php:834
+* @see app/Http/Controllers/PenyesuaianStokController.php:874
 * @route '/penyesuaian-stok/{adjustmentStock}/print'
 */
 const printForm = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -241,7 +241,7 @@ const printForm = (args: { adjustmentStock: number | { id: number } } | [adjustm
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::print
-* @see app/Http/Controllers/PenyesuaianStokController.php:834
+* @see app/Http/Controllers/PenyesuaianStokController.php:874
 * @route '/penyesuaian-stok/{adjustmentStock}/print'
 */
 printForm.get = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -251,7 +251,7 @@ printForm.get = (args: { adjustmentStock: number | { id: number } } | [adjustmen
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::print
-* @see app/Http/Controllers/PenyesuaianStokController.php:834
+* @see app/Http/Controllers/PenyesuaianStokController.php:874
 * @route '/penyesuaian-stok/{adjustmentStock}/print'
 */
 printForm.head = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -268,7 +268,7 @@ print.form = printForm
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::printSuratJalan
-* @see app/Http/Controllers/PenyesuaianStokController.php:843
+* @see app/Http/Controllers/PenyesuaianStokController.php:887
 * @route '/penyesuaian-stok/{adjustmentStock}/print-surat-jalan'
 */
 export const printSuratJalan = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -283,7 +283,7 @@ printSuratJalan.definition = {
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::printSuratJalan
-* @see app/Http/Controllers/PenyesuaianStokController.php:843
+* @see app/Http/Controllers/PenyesuaianStokController.php:887
 * @route '/penyesuaian-stok/{adjustmentStock}/print-surat-jalan'
 */
 printSuratJalan.url = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -316,7 +316,7 @@ printSuratJalan.url = (args: { adjustmentStock: number | { id: number } } | [adj
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::printSuratJalan
-* @see app/Http/Controllers/PenyesuaianStokController.php:843
+* @see app/Http/Controllers/PenyesuaianStokController.php:887
 * @route '/penyesuaian-stok/{adjustmentStock}/print-surat-jalan'
 */
 printSuratJalan.get = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -326,7 +326,7 @@ printSuratJalan.get = (args: { adjustmentStock: number | { id: number } } | [adj
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::printSuratJalan
-* @see app/Http/Controllers/PenyesuaianStokController.php:843
+* @see app/Http/Controllers/PenyesuaianStokController.php:887
 * @route '/penyesuaian-stok/{adjustmentStock}/print-surat-jalan'
 */
 printSuratJalan.head = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -336,7 +336,7 @@ printSuratJalan.head = (args: { adjustmentStock: number | { id: number } } | [ad
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::printSuratJalan
-* @see app/Http/Controllers/PenyesuaianStokController.php:843
+* @see app/Http/Controllers/PenyesuaianStokController.php:887
 * @route '/penyesuaian-stok/{adjustmentStock}/print-surat-jalan'
 */
 const printSuratJalanForm = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -346,7 +346,7 @@ const printSuratJalanForm = (args: { adjustmentStock: number | { id: number } } 
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::printSuratJalan
-* @see app/Http/Controllers/PenyesuaianStokController.php:843
+* @see app/Http/Controllers/PenyesuaianStokController.php:887
 * @route '/penyesuaian-stok/{adjustmentStock}/print-surat-jalan'
 */
 printSuratJalanForm.get = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -356,7 +356,7 @@ printSuratJalanForm.get = (args: { adjustmentStock: number | { id: number } } | 
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::printSuratJalan
-* @see app/Http/Controllers/PenyesuaianStokController.php:843
+* @see app/Http/Controllers/PenyesuaianStokController.php:887
 * @route '/penyesuaian-stok/{adjustmentStock}/print-surat-jalan'
 */
 printSuratJalanForm.head = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -373,7 +373,7 @@ printSuratJalan.form = printSuratJalanForm
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::store
-* @see app/Http/Controllers/PenyesuaianStokController.php:103
+* @see app/Http/Controllers/PenyesuaianStokController.php:104
 * @route '/penyesuaian-stok'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -388,7 +388,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::store
-* @see app/Http/Controllers/PenyesuaianStokController.php:103
+* @see app/Http/Controllers/PenyesuaianStokController.php:104
 * @route '/penyesuaian-stok'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -397,7 +397,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::store
-* @see app/Http/Controllers/PenyesuaianStokController.php:103
+* @see app/Http/Controllers/PenyesuaianStokController.php:104
 * @route '/penyesuaian-stok'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -407,7 +407,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::store
-* @see app/Http/Controllers/PenyesuaianStokController.php:103
+* @see app/Http/Controllers/PenyesuaianStokController.php:104
 * @route '/penyesuaian-stok'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -417,7 +417,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::store
-* @see app/Http/Controllers/PenyesuaianStokController.php:103
+* @see app/Http/Controllers/PenyesuaianStokController.php:104
 * @route '/penyesuaian-stok'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -429,7 +429,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::edit
-* @see app/Http/Controllers/PenyesuaianStokController.php:316
+* @see app/Http/Controllers/PenyesuaianStokController.php:329
 * @route '/penyesuaian-stok/{adjustmentStock}/edit'
 */
 export const edit = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -444,7 +444,7 @@ edit.definition = {
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::edit
-* @see app/Http/Controllers/PenyesuaianStokController.php:316
+* @see app/Http/Controllers/PenyesuaianStokController.php:329
 * @route '/penyesuaian-stok/{adjustmentStock}/edit'
 */
 edit.url = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -477,7 +477,7 @@ edit.url = (args: { adjustmentStock: number | { id: number } } | [adjustmentStoc
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::edit
-* @see app/Http/Controllers/PenyesuaianStokController.php:316
+* @see app/Http/Controllers/PenyesuaianStokController.php:329
 * @route '/penyesuaian-stok/{adjustmentStock}/edit'
 */
 edit.get = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -487,7 +487,7 @@ edit.get = (args: { adjustmentStock: number | { id: number } } | [adjustmentStoc
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::edit
-* @see app/Http/Controllers/PenyesuaianStokController.php:316
+* @see app/Http/Controllers/PenyesuaianStokController.php:329
 * @route '/penyesuaian-stok/{adjustmentStock}/edit'
 */
 edit.head = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -497,7 +497,7 @@ edit.head = (args: { adjustmentStock: number | { id: number } } | [adjustmentSto
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::edit
-* @see app/Http/Controllers/PenyesuaianStokController.php:316
+* @see app/Http/Controllers/PenyesuaianStokController.php:329
 * @route '/penyesuaian-stok/{adjustmentStock}/edit'
 */
 const editForm = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -507,7 +507,7 @@ const editForm = (args: { adjustmentStock: number | { id: number } } | [adjustme
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::edit
-* @see app/Http/Controllers/PenyesuaianStokController.php:316
+* @see app/Http/Controllers/PenyesuaianStokController.php:329
 * @route '/penyesuaian-stok/{adjustmentStock}/edit'
 */
 editForm.get = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -517,7 +517,7 @@ editForm.get = (args: { adjustmentStock: number | { id: number } } | [adjustment
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::edit
-* @see app/Http/Controllers/PenyesuaianStokController.php:316
+* @see app/Http/Controllers/PenyesuaianStokController.php:329
 * @route '/penyesuaian-stok/{adjustmentStock}/edit'
 */
 editForm.head = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -534,10 +534,10 @@ edit.form = editForm
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::update
-* @see app/Http/Controllers/PenyesuaianStokController.php:365
+* @see app/Http/Controllers/PenyesuaianStokController.php:382
 * @route '/penyesuaian-stok/{adjustmentStock}'
 */
-export const update = (args: { adjustmentStock: string | number } | [adjustmentStock: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const update = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -549,12 +549,16 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::update
-* @see app/Http/Controllers/PenyesuaianStokController.php:365
+* @see app/Http/Controllers/PenyesuaianStokController.php:382
 * @route '/penyesuaian-stok/{adjustmentStock}'
 */
-update.url = (args: { adjustmentStock: string | number } | [adjustmentStock: string | number ] | string | number, options?: RouteQueryOptions) => {
+update.url = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { adjustmentStock: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { adjustmentStock: args.id }
     }
 
     if (Array.isArray(args)) {
@@ -566,7 +570,9 @@ update.url = (args: { adjustmentStock: string | number } | [adjustmentStock: str
     args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        adjustmentStock: args.adjustmentStock,
+        adjustmentStock: typeof args.adjustmentStock === 'object'
+        ? args.adjustmentStock.id
+        : args.adjustmentStock,
     }
 
     return update.definition.url
@@ -576,20 +582,20 @@ update.url = (args: { adjustmentStock: string | number } | [adjustmentStock: str
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::update
-* @see app/Http/Controllers/PenyesuaianStokController.php:365
+* @see app/Http/Controllers/PenyesuaianStokController.php:382
 * @route '/penyesuaian-stok/{adjustmentStock}'
 */
-update.put = (args: { adjustmentStock: string | number } | [adjustmentStock: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+update.put = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::update
-* @see app/Http/Controllers/PenyesuaianStokController.php:365
+* @see app/Http/Controllers/PenyesuaianStokController.php:382
 * @route '/penyesuaian-stok/{adjustmentStock}'
 */
-const updateForm = (args: { adjustmentStock: string | number } | [adjustmentStock: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const updateForm = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: update.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -601,10 +607,10 @@ const updateForm = (args: { adjustmentStock: string | number } | [adjustmentStoc
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::update
-* @see app/Http/Controllers/PenyesuaianStokController.php:365
+* @see app/Http/Controllers/PenyesuaianStokController.php:382
 * @route '/penyesuaian-stok/{adjustmentStock}'
 */
-updateForm.put = (args: { adjustmentStock: string | number } | [adjustmentStock: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+updateForm.put = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: update.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -618,7 +624,7 @@ update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::destroy
-* @see app/Http/Controllers/PenyesuaianStokController.php:570
+* @see app/Http/Controllers/PenyesuaianStokController.php:600
 * @route '/penyesuaian-stok/{adjustmentStock}'
 */
 export const destroy = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -633,7 +639,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::destroy
-* @see app/Http/Controllers/PenyesuaianStokController.php:570
+* @see app/Http/Controllers/PenyesuaianStokController.php:600
 * @route '/penyesuaian-stok/{adjustmentStock}'
 */
 destroy.url = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -666,7 +672,7 @@ destroy.url = (args: { adjustmentStock: number | { id: number } } | [adjustmentS
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::destroy
-* @see app/Http/Controllers/PenyesuaianStokController.php:570
+* @see app/Http/Controllers/PenyesuaianStokController.php:600
 * @route '/penyesuaian-stok/{adjustmentStock}'
 */
 destroy.delete = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -676,7 +682,7 @@ destroy.delete = (args: { adjustmentStock: number | { id: number } } | [adjustme
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::destroy
-* @see app/Http/Controllers/PenyesuaianStokController.php:570
+* @see app/Http/Controllers/PenyesuaianStokController.php:600
 * @route '/penyesuaian-stok/{adjustmentStock}'
 */
 const destroyForm = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -691,7 +697,7 @@ const destroyForm = (args: { adjustmentStock: number | { id: number } } | [adjus
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::destroy
-* @see app/Http/Controllers/PenyesuaianStokController.php:570
+* @see app/Http/Controllers/PenyesuaianStokController.php:600
 * @route '/penyesuaian-stok/{adjustmentStock}'
 */
 destroyForm.delete = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -708,10 +714,10 @@ destroy.form = destroyForm
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::editInfo
-* @see app/Http/Controllers/PenyesuaianStokController.php:605
+* @see app/Http/Controllers/PenyesuaianStokController.php:639
 * @route '/penyesuaian-stok/{adjustmentStock}/editinfo'
 */
-export const editInfo = (args: { adjustmentStock: string | number } | [adjustmentStock: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const editInfo = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: editInfo.url(args, options),
     method: 'put',
 })
@@ -723,12 +729,16 @@ editInfo.definition = {
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::editInfo
-* @see app/Http/Controllers/PenyesuaianStokController.php:605
+* @see app/Http/Controllers/PenyesuaianStokController.php:639
 * @route '/penyesuaian-stok/{adjustmentStock}/editinfo'
 */
-editInfo.url = (args: { adjustmentStock: string | number } | [adjustmentStock: string | number ] | string | number, options?: RouteQueryOptions) => {
+editInfo.url = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { adjustmentStock: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { adjustmentStock: args.id }
     }
 
     if (Array.isArray(args)) {
@@ -740,7 +750,9 @@ editInfo.url = (args: { adjustmentStock: string | number } | [adjustmentStock: s
     args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        adjustmentStock: args.adjustmentStock,
+        adjustmentStock: typeof args.adjustmentStock === 'object'
+        ? args.adjustmentStock.id
+        : args.adjustmentStock,
     }
 
     return editInfo.definition.url
@@ -750,20 +762,20 @@ editInfo.url = (args: { adjustmentStock: string | number } | [adjustmentStock: s
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::editInfo
-* @see app/Http/Controllers/PenyesuaianStokController.php:605
+* @see app/Http/Controllers/PenyesuaianStokController.php:639
 * @route '/penyesuaian-stok/{adjustmentStock}/editinfo'
 */
-editInfo.put = (args: { adjustmentStock: string | number } | [adjustmentStock: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+editInfo.put = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: editInfo.url(args, options),
     method: 'put',
 })
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::editInfo
-* @see app/Http/Controllers/PenyesuaianStokController.php:605
+* @see app/Http/Controllers/PenyesuaianStokController.php:639
 * @route '/penyesuaian-stok/{adjustmentStock}/editinfo'
 */
-const editInfoForm = (args: { adjustmentStock: string | number } | [adjustmentStock: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const editInfoForm = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: editInfo.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -775,10 +787,10 @@ const editInfoForm = (args: { adjustmentStock: string | number } | [adjustmentSt
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::editInfo
-* @see app/Http/Controllers/PenyesuaianStokController.php:605
+* @see app/Http/Controllers/PenyesuaianStokController.php:639
 * @route '/penyesuaian-stok/{adjustmentStock}/editinfo'
 */
-editInfoForm.put = (args: { adjustmentStock: string | number } | [adjustmentStock: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+editInfoForm.put = (args: { adjustmentStock: number | { id: number } } | [adjustmentStock: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: editInfo.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -792,7 +804,7 @@ editInfo.form = editInfoForm
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::getTransferToken
-* @see app/Http/Controllers/PenyesuaianStokController.php:280
+* @see app/Http/Controllers/PenyesuaianStokController.php:291
 * @route '/penyesuaian-stok/transfer-token/{token}'
 */
 export const getTransferToken = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -807,7 +819,7 @@ getTransferToken.definition = {
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::getTransferToken
-* @see app/Http/Controllers/PenyesuaianStokController.php:280
+* @see app/Http/Controllers/PenyesuaianStokController.php:291
 * @route '/penyesuaian-stok/transfer-token/{token}'
 */
 getTransferToken.url = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -834,7 +846,7 @@ getTransferToken.url = (args: { token: string | number } | [token: string | numb
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::getTransferToken
-* @see app/Http/Controllers/PenyesuaianStokController.php:280
+* @see app/Http/Controllers/PenyesuaianStokController.php:291
 * @route '/penyesuaian-stok/transfer-token/{token}'
 */
 getTransferToken.get = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -844,7 +856,7 @@ getTransferToken.get = (args: { token: string | number } | [token: string | numb
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::getTransferToken
-* @see app/Http/Controllers/PenyesuaianStokController.php:280
+* @see app/Http/Controllers/PenyesuaianStokController.php:291
 * @route '/penyesuaian-stok/transfer-token/{token}'
 */
 getTransferToken.head = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -854,7 +866,7 @@ getTransferToken.head = (args: { token: string | number } | [token: string | num
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::getTransferToken
-* @see app/Http/Controllers/PenyesuaianStokController.php:280
+* @see app/Http/Controllers/PenyesuaianStokController.php:291
 * @route '/penyesuaian-stok/transfer-token/{token}'
 */
 const getTransferTokenForm = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -864,7 +876,7 @@ const getTransferTokenForm = (args: { token: string | number } | [token: string 
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::getTransferToken
-* @see app/Http/Controllers/PenyesuaianStokController.php:280
+* @see app/Http/Controllers/PenyesuaianStokController.php:291
 * @route '/penyesuaian-stok/transfer-token/{token}'
 */
 getTransferTokenForm.get = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -874,7 +886,7 @@ getTransferTokenForm.get = (args: { token: string | number } | [token: string | 
 
 /**
 * @see \App\Http\Controllers\PenyesuaianStokController::getTransferToken
-* @see app/Http/Controllers/PenyesuaianStokController.php:280
+* @see app/Http/Controllers/PenyesuaianStokController.php:291
 * @route '/penyesuaian-stok/transfer-token/{token}'
 */
 getTransferTokenForm.head = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -8,6 +8,7 @@ use App\Models\Partner;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class BranchAdminController extends Controller
@@ -22,10 +23,12 @@ public function index(Request $request)
     }
 
     $branches = clone $baseQuery->when($request->search, function ($q) use ($request) {
-        $q->where('name', 'like', "%{$request->search}%")
-            ->orWhere('slug', 'like', "%{$request->search}%")
-            ->orWhere('phone', 'like', "%{$request->search}%")
-            ->orWhere('street_address', 'like', "%{$request->search}%");
+        $q->where(function ($q2) use ($request) {
+            $q2->where('name', 'like', "%{$request->search}%")
+                ->orWhere('slug', 'like', "%{$request->search}%")
+                ->orWhere('phone', 'like', "%{$request->search}%")
+                ->orWhere('street_address', 'like', "%{$request->search}%");
+        });
     });
 
     return Inertia::render('Admin/Branch/Index', [
@@ -80,6 +83,8 @@ public function store(Request $request)
  
     public function edit(Branch $branch)
     {
+        $this->ensurePartnerAccess($branch);
+
         return Inertia::render('Admin/Branch/Edit', [
             'branch' => [
                 'id'             => $branch->id,
@@ -91,8 +96,8 @@ public function store(Request $request)
                 'type'           => $branch->type,
                 'is_open'        => $branch->is_open,
                 'is_active'      => $branch->is_active,
-                'logo'           => $branch->logo ? asset($branch->logo) : null,
-                'image'          => $branch->image ? asset($branch->image) : null,
+                'logo'           => $branch->logo ? asset($this->imageUrl($branch->logo)) : null,
+                'image'          => $branch->image ? asset($this->imageUrl($branch->image)) : null,
             ],
             'partners' => Partner::select('id', 'name')->orderBy('name')->get(),
         ]);
@@ -100,8 +105,18 @@ public function store(Request $request)
 
 public function update(Request $request, Branch $branch)
 {
+    $this->ensurePartnerAccess($branch);
+
+    $isSuperAdmin = Auth::user()->level === 'Super Admin';
+    $partnerId = Auth::user()->branch?->partner_id;
+
     $data = $request->validate([
-        'partner_id'      => 'required|exists:partners,id',
+        'partner_id'      => [
+            'required',
+            $isSuperAdmin
+                ? Rule::exists('partners', 'id')
+                : Rule::exists('partners', 'id')->where('id', $partnerId),
+        ],
         'name'            => 'required|string|max:255',
         'slug'            => 'required|string|max:255|unique:branches,slug,' . $branch->id,
         'phone'           => 'nullable|string|max:50',
@@ -118,10 +133,10 @@ public function update(Request $request, Branch $branch)
 
         // hapus logo lama
         if ($branch->logo) {
-            Storage::disk('public')->delete($branch->logo);
+            Storage::disk('public')->delete($this->storedPath($branch->logo));
         }
 
-        $data['logo'] = $request
+        $data['logo'] = '/storage/' . $request
             ->file('logo')
             ->store('branches/logo', 'public');
     }
@@ -131,10 +146,10 @@ public function update(Request $request, Branch $branch)
 
         // hapus image lama
         if ($branch->image) {
-            Storage::disk('public')->delete($branch->image);
+            Storage::disk('public')->delete($this->storedPath($branch->image));
         }
 
-        $data['image'] = $request
+        $data['image'] = '/storage/' . $request
             ->file('image')
             ->store('branches/image', 'public');
     }
@@ -152,11 +167,11 @@ public function update(Request $request, Branch $branch)
 public function destroy(Branch $branch)
 {
     if ($branch->logo) {
-        Storage::disk('public')->delete(str_replace('/storage/', '', $branch->logo));
+        Storage::disk('public')->delete($this->storedPath($branch->logo));
     }
 
     if ($branch->image) {
-        Storage::disk('public')->delete(str_replace('/storage/', '', $branch->image));
+        Storage::disk('public')->delete($this->storedPath($branch->image));
     }
 
     $branch->delete();
@@ -164,6 +179,29 @@ public function destroy(Branch $branch)
     return redirect()
         ->route('admin.cabang.index')
         ->with('success', 'Cabang berhasil dihapus');
+}
+
+
+private function storedPath(?string $path): string
+{
+    return ltrim(str_replace('/storage/', '', (string) $path), '/');
+}
+
+private function imageUrl(?string $path): string
+{
+    $clean = $this->storedPath($path);
+    return $clean === '' ? '' : '/storage/' . $clean;
+}
+
+private function ensurePartnerAccess(Branch $branch): void
+{
+    if (Auth::user()->level === 'Super Admin') {
+        return;
+    }
+
+    if ((int) $branch->partner_id !== (int) Auth::user()->branch?->partner_id) {
+        abort(403, 'Cabang milik mitra lain.');
+    }
 }
 
 

@@ -22,7 +22,7 @@ class OrderController extends Controller
             'items.product',
             'payments' => fn($q) => $q
                 ->where('mutation_type', 'Penjualan')
-                ->orderBy('date_payment', 'asc'),
+                ->orderBy('date', 'asc'),
         ]);
         $products = \App\Models\Product::select('id','name','price')->orderBy('name')->get();
         return Inertia::render('Orders/Show', [
@@ -34,7 +34,7 @@ class OrderController extends Controller
     public function checkout(Request $request)
     {
         $payload = $request->validate([
-            'customer_id' => 'required|string',
+            'user_id' => 'nullable|integer|exists:users,id',
             'payment_method' => 'required|in:cash,transfer',
             'sub_total' => 'required|numeric',
             'discount' => 'required|numeric',
@@ -47,7 +47,7 @@ class OrderController extends Controller
         ]);
 
         $order = Order::create([
-            'customer_id' => $payload['customer_id'] ?? null,
+            'user_id' => $payload['user_id'] ?? null,
             'payment_method' => $payload['payment_method'],
             'sub_total' => $payload['sub_total'],
             'discount' => $payload['discount'],

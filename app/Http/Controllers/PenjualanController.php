@@ -1004,6 +1004,10 @@ public function destroy(Order $order)
     // ============================
     public function updatePayment(Request $request, Payment $payment)
     {
+        if ((int) $payment->branch_id !== (int) Auth::user()->branch_id) {
+            abort(403, 'Payment milik cabang lain.');
+        }
+
         if ($payment->paymentable->user_id == Auth::user()->id) {
             return back()->with('error', 'Tidak bisa edit milik sendiri.');
         }   
@@ -1084,6 +1088,10 @@ public function destroy(Order $order)
     // ============================
     public function destroyPayment(Payment $payment)
     {
+        if ((int) $payment->branch_id !== (int) Auth::user()->branch_id) {
+            abort(403, 'Payment milik cabang lain.');
+        }
+
         if ($payment->paymentable->user_id == Auth::user()->id) {
             return back()->with('error', 'Tidak bisa edit milik sendiri.');
         }       

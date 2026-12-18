@@ -116,6 +116,10 @@ class ProdukController extends Controller
 
     public function show(Product $produk)
     {
+        if ((int) $produk->branch_id !== (int) Auth::user()->branch_id) {
+            abort(403, 'Produk milik cabang lain.');
+        }
+
         $produk->load(['categories', 'brand', 'branch']); // pastikan relasi sudah diset di model
         $variants = Product::where('group', $produk->group)
             ->whereNotNull('group')        // Pastikan tidak NULL
@@ -158,6 +162,10 @@ class ProdukController extends Controller
 
     public function preview(Product $product)
     {
+        if ((int) $product->branch_id !== (int) Auth::user()->branch_id) {
+            abort(403, 'Produk milik cabang lain.');
+        }
+
         $product->load(['categories', 'brand']); // pastikan relasi sudah diset di model
 
         // 🔽 RIWAYAT PERUBAHAN HARGA DASAR
@@ -186,6 +194,10 @@ class ProdukController extends Controller
 
     public function edit(Product $product)
     {
+        if ((int) $product->branch_id !== (int) Auth::user()->branch_id) {
+            abort(403, 'Produk milik cabang lain.');
+        }
+
         $product->load(['categories', 'brand']); // pastikan relasi sudah diset di model
         return Inertia::render('Produk/Edit', [
             'product' => $product,
@@ -198,6 +210,10 @@ class ProdukController extends Controller
 
 public function update(Request $request, Product $product)
 {
+    if ((int) $product->branch_id !== (int) Auth::user()->branch_id) {
+        abort(403, 'Produk milik cabang lain.');
+    }
+
     $branchId = Auth::user()->branch_id;
 
     // 1️⃣ VALIDASI INPUT
@@ -252,6 +268,7 @@ public function update(Request $request, Product $product)
         return back()->withErrors(['sku' => 'SKU sudah ada di cabang ini']);
     }
     if (
+        ! empty($data['barcode']) &&
         Product::where('branch_id', $branchId)
             ->where('barcode', $data['barcode'])
             ->where('id', '!=', $product->id)
@@ -260,6 +277,7 @@ public function update(Request $request, Product $product)
         return back()->withErrors(['barcode' => 'BARCODE sudah ada di cabang ini']);
     }
     if (
+        ! empty($data['hscode']) &&
         Product::where('branch_id', $branchId)
             ->where('hscode', $data['hscode'])
             ->where('id', '!=', $product->id)
@@ -287,7 +305,7 @@ public function update(Request $request, Product $product)
     }
 
     // pastikan hanya path disk (tanpa /storage)
-    $imagesKeep = array_map(fn ($p) => ltrim($p, '/'), $imagesKeep);
+    $imagesKeep = array_map(fn ($p) => $this->normalizeImagePath($p), $imagesKeep);
 
     // 4️⃣ UPLOAD IMAGE BARU
     $uploaded = [];
@@ -298,12 +316,17 @@ public function update(Request $request, Product $product)
     }
 
     // 5️⃣ HAPUS IMAGE YANG DIHILANGKAN
-    $currentImages = $product->images ?? [];
+    $currentImages = array_map(
+        fn ($p) => $this->normalizeImagePath($p),
+        $product->images ?? []
+    );
 
     $toDelete = array_diff($currentImages, $imagesKeep);
 
     foreach ($toDelete as $path) {
-        Storage::disk('public')->delete($path);
+        if ($path !== '') {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     // 6️⃣ FINAL ARRAY IMAGES
@@ -315,8 +338,9 @@ public function update(Request $request, Product $product)
     $categoryIds = $data['category_ids'];
     unset($data['category_ids']);
 
-    $nilaiSebelum = $product->cost * $product->stock;
-    $oldCost = $product->cost;
+    $oldCost = (float) $product->cost;
+    $oldStock = (float) $product->stock;
+    $nilaiSebelum = $oldCost * $oldStock;
 
     $product->update(array_merge($data, [
         'slug'        => Str::slug($data['slug']),
@@ -332,9 +356,9 @@ public function update(Request $request, Product $product)
     // 8️⃣ CATAT JURNAL PENYESUAIAN HARGA POKOK (JIKA ADA PERUBAHAN)
     if ($product->wasChanged('cost')) {
 
-        $nilaiSesudah = $product->cost * $product->stock;
+        $nilaiSesudah = (float) $product->cost * $oldStock;
         $delta = $nilaiSesudah - $nilaiSebelum;
-        $selisihCost = $product->cost - $oldCost;
+        $selisihCost = (float) $product->cost - $oldCost;
 
         if ($delta != 0) {
 
@@ -343,7 +367,7 @@ public function update(Request $request, Product $product)
                     'branch_id'   => $branchId,
                     'date'        => now(),
                     'mutation_type'        => 'Perubahan Harga Dasar',
-                    'notes' => $product->name. ' (Dari: '.$oldCost.' Ke: '.$product->cost.') qty: '.$product->stock. ' x Rp' .$selisihCost,
+                    'notes' => $product->name. ' (Dari: '.$oldCost.' Ke: '.$product->cost.') qty: '.$oldStock. ' x Rp' .$selisihCost,
                     'debit_akun' => 'NR-DB Persediaan',
                     'kredit_akun' => 'LR-KR Harga Dasar Naik',                  
                     'nominal'      => abs($delta),
@@ -383,7 +407,7 @@ public function update(Request $request, Product $product)
                     'branch_id'   => $branchId,
                     'date'        => now(),
                     'mutation_type'        => 'Perubahan Harga Dasar',
-                    'notes' => $product->name. ' (Dari: '.$oldCost.' Ke: '.$product->cost.') qty: '.$product->stock. ' x Rp' .$selisihCost,
+                    'notes' => $product->name. ' (Dari: '.$oldCost.' Ke: '.$product->cost.') qty: '.$oldStock. ' x Rp' .$selisihCost,
                     'debit_akun' => 'LR-DB Harga Dasar Turun', 
                     'kredit_akun' =>  'NR-DB Persediaan',
                     'nominal'      => abs($delta),
@@ -472,10 +496,10 @@ public function update(Request $request, Product $product)
         if (Product::where('branch_id', $branchId)->where('sku', $request->input('sku'))->exists()) {
             return back()->withErrors(['sku' => 'SKU sudah ada di cabang ini']);
         }
-        if (Product::where('branch_id', $branchId)->where('barcode', $request->input('barcode'))->exists()) {
+        if ($request->filled('barcode') && Product::where('branch_id', $branchId)->where('barcode', $request->input('barcode'))->exists()) {
             return back()->withErrors(['barcode' => 'BARCODE sudah ada di cabang ini']);
         }
-        if (Product::where('branch_id', $branchId)->where('hscode', $request->input('hscode'))->exists()) {
+        if ($request->filled('hscode') && Product::where('branch_id', $branchId)->where('hscode', $request->input('hscode'))->exists()) {
             return back()->withErrors(['hscode' => 'HSCODE sudah ada di cabang ini']);
         }
 
@@ -492,8 +516,7 @@ public function update(Request $request, Product $product)
         if ($request->hasFile('images_new')) {
             $uploaded = []; // Inisialisasi jadi array hanya jika ada file
             foreach ($request->file('images_new') as $file) {
-                $path = $file->store('products', 'public');
-                $uploaded[] = '/storage/' . $path;
+                $uploaded[] = $file->store('products', 'public');
             }
         }
 
@@ -521,6 +544,10 @@ public function update(Request $request, Product $product)
 
     public function toggleActive(Product $product)
     {
+        if ((int) $product->branch_id !== (int) Auth::user()->branch_id) {
+            abort(403, 'Produk milik cabang lain.');
+        }
+
         $product->update([
             'is_active' => ! $product->is_active,
             'updated_by' => Auth::id(),
@@ -533,6 +560,17 @@ public function update(Request $request, Product $product)
         return response()->json(['deleted'=>true]);
     }
 
+
+    private function normalizeImagePath(?string $path): string
+    {
+        $path = ltrim(trim((string) ($path ?? '')), '/');
+
+        if (str_starts_with($path, 'storage/')) {
+            $path = substr($path, strlen('storage/'));
+        }
+
+        return $path;
+    }
 
     private function mutateAccountBalance(
         int $branchId,

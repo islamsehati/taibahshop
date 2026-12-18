@@ -107,8 +107,10 @@ class StokController extends Controller
                     ->where('branch_id', Auth::user()->branch_id)
                     ->orderBy('stock','desc')
                     ->when($request->filled('product_search'), function ($q) use ($request) {
-                        $q->where('name', 'like', "%{$request->product_search}%")
-                          ->orWhere('id', $request->product_search);
+                        $q->where(function ($q2) use ($request) {
+                            $q2->where('name', 'like', "%{$request->product_search}%")
+                               ->orWhere('id', $request->product_search);
+                        });
                     })
                     ->limit(20)
                     ->get(['id','name','stock']),
@@ -162,8 +164,10 @@ class StokController extends Controller
             ->where('branch_id', Auth::user()->branch_id)
             ->orderBy('stock','desc')
             ->when($request->filled('product_search'), function ($q) use ($request) {
-                $q->where('name', 'like', "%{$request->product_search}%")
-                  ->orWhere('id', $request->product_search);
+                $q->where(function ($q2) use ($request) {
+                    $q2->where('name', 'like', "%{$request->product_search}%")
+                       ->orWhere('id', $request->product_search);
+                });
             })
             ->limit(20)
             ->get(['id','name','stock']);

@@ -1040,6 +1040,9 @@ public function destroyItem(OrderItem $item)
     // ============================
     public function updatePayment(Request $request, Payment $payment)
     {
+        if ((int) $payment->branch_id !== (int) Auth::user()->branch_id) {
+            abort(403, 'Payment milik cabang lain.');
+        }
 
         if (! $this->canEditOrDeletePayment($payment)) {
             return back()->with('error', 'Hanya payment terakhir atau payment yang terdapat kembalian yang boleh diedit dan hapus.');
@@ -1101,6 +1104,10 @@ public function destroyItem(OrderItem $item)
     // ============================
     public function destroyPayment(Payment $payment)
     {
+        if ((int) $payment->branch_id !== (int) Auth::user()->branch_id) {
+            abort(403, 'Payment milik cabang lain.');
+        }
+
         $purchaseOrder = $payment->paymentable;
 
             if (Auth::user()->level == null) {

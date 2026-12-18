@@ -15,6 +15,7 @@ use App\Models\Voucher;
 use App\Models\VoucherUsage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 
@@ -25,8 +26,12 @@ class POSController extends Controller
         $query = Product::query();
 
         $perpage = (int) $request->get('per_page', 100);
+        $allowedSorts = ['name', 'price', 'stock', 'created_at', 'updated_at'];
         $sortBy = $request->get('sort_by', 'updated_at');
-        $sortDirection = $request->get('sort_direction', 'desc');
+        if (! in_array($sortBy, $allowedSorts, true)) {
+            $sortBy = 'updated_at';
+        }
+        $sortDirection = $request->get('sort_direction', 'desc') === 'asc' ? 'asc' : 'desc';
 
         // 🔍 Search produk
         if ($request->filled('search')) {
@@ -97,15 +102,19 @@ class POSController extends Controller
             'type' => 'required|in:dine_in,self_pickup,delivery,dine_in_m,self_pickup_m,delivery_m',
             'notes' => 'nullable|string',
             'payment_method' => 'required|string',
-            'sub_total' => 'required|numeric',
-            'discount' => 'required|numeric',
-            'charge' => 'required|numeric',
-            'tax' => 'required|numeric',
-            'grand_total' => 'required|numeric',
-            'paid_amount' => 'required|numeric',
+            'sub_total' => 'required|numeric|min:0',
+            'discount' => 'required|numeric|min:0',
+            'charge' => 'required|numeric|min:0',
+            'tax' => 'required|numeric|min:0',
+            'grand_total' => 'required|numeric|min:0',
+            'paid_amount' => 'required|numeric|min:0',
             'change_amount' => 'required|numeric',
             'items' => 'required|array|min:1',
-            'items.*.product_id' => 'nullable|integer|exists:products,id',
+            'items.*.product_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('products', 'id')->where(fn ($q) => $q->where('branch_id', Auth::user()->branch_id)),
+            ],
             'items.*.name' => 'required|string',
             'items.*.price' => 'required|numeric|min:0',
             'items.*.quantity_mins' => 'required|integer|min:1',
@@ -115,26 +124,8 @@ class POSController extends Controller
         try {
             $order = DB::transaction(function () use ($payload) {
 
-                // 🎟️ Voucher dihitung di server, bukan dari angka di browser.
-                // Baris voucher dikunci supaya kuota tidak terpakai dua kali.
-                $voucher = null;
-                $voucherDiscount = 0.0;
-
-                if (! empty($payload['voucher_code'])) {
-                    $voucher = Voucher::requireUsable(
-                        $payload['voucher_code'],
-                        (float) $payload['sub_total'],
-                        Auth::user()->branch_id,
-                        true
-                    );
-                    $voucherDiscount = $voucher->calculateDiscount((float) $payload['sub_total']);
-                }
-
-                $totalDiscount = (float) $payload['discount'] + $voucherDiscount;
-                $grandTotal = (float) $payload['sub_total'] - $totalDiscount
-                    + (float) $payload['charge'] + (float) $payload['tax'];
-                $changeAmount = (float) $payload['paid_amount'] - $grandTotal;
-
+                // 🎟️ Semua angka dihitung ulang di server.
+                // Harga item diambil dari database, bukan dari browser.
                 $productIds = collect($payload['items'])
                     ->pluck('product_id')
                     ->filter()
@@ -145,10 +136,64 @@ class POSController extends Controller
 
                 if ($productIds->isNotEmpty()) {
                     $products = Product::whereIn('id', $productIds)
+                        ->where('branch_id', Auth::user()->branch_id)
                         ->lockForUpdate()
                         ->get()
                         ->keyBy('id');
                 }
+
+                $normalizedItems = [];
+                $subTotal = 0.0;
+
+                foreach ($payload['items'] as $it) {
+                    $product = null;
+
+                    if (! empty($it['product_id'])) {
+                        $product = $products->get((int) $it['product_id']);
+
+                        if (! $product) {
+                            throw ValidationException::withMessages([
+                                'items' => 'Product tidak ditemukan',
+                            ]);
+                        }
+                    }
+
+                    $price = $product ? (float) $product->price : (float) $it['price'];
+                    $qty = (int) $it['quantity_mins'];
+                    $lineSubtotal = $price * $qty;
+                    $subTotal += $lineSubtotal;
+
+                    $normalizedItems[] = [
+                        'product'  => $product,
+                        'name'     => $product?->name ?? $it['name'],
+                        'price'    => $price,
+                        'qty'      => $qty,
+                        'subtotal' => $lineSubtotal,
+                    ];
+                }
+
+                // Baris voucher dikunci supaya kuota tidak terpakai dua kali.
+                $voucher = null;
+                $voucherDiscount = 0.0;
+
+                if (! empty($payload['voucher_code'])) {
+                    $voucher = Voucher::requireUsable(
+                        $payload['voucher_code'],
+                        $subTotal,
+                        Auth::user()->branch_id,
+                        true
+                    );
+                    $voucherDiscount = $voucher->calculateDiscount($subTotal);
+                }
+
+                $manualDiscount = min(max((float) ($payload['discount'] ?? 0), 0), $subTotal);
+                $voucherDiscount = min(max($voucherDiscount, 0), max($subTotal - $manualDiscount, 0));
+                $totalDiscount = $manualDiscount + $voucherDiscount;
+                $charge = max((float) ($payload['charge'] ?? 0), 0);
+                $tax = max((float) ($payload['tax'] ?? 0), 0);
+                $paidAmount = max((float) ($payload['paid_amount'] ?? 0), 0);
+                $grandTotal = $subTotal - $totalDiscount + $charge + $tax;
+                $changeAmount = $paidAmount - $grandTotal;
 
                 $queue = Order::where('branch_id', Auth::user()->branch_id)
                     ->whereBetween('date', [
@@ -162,14 +207,14 @@ class POSController extends Controller
                 $order = Order::create([
                     'q' => $queue ,
                     'status' => 'new',
-                    'notes' => $payload['notes'],
+                    'notes' => $payload['notes'] ?? null,
                     'payment_method' => $payload['payment_method'],
-                    'sub_total' => $payload['sub_total'],
+                    'sub_total' => $subTotal,
                     'discount' => $totalDiscount,
-                    'charge' => $payload['charge'],
-                    'tax' => $payload['tax'],
+                    'charge' => $charge,
+                    'tax' => $tax,
                     'grand_total' => $grandTotal,
-                    'paid_amount' => $payload['paid_amount'],
+                    'paid_amount' => $paidAmount,
                     'change_amount' => $changeAmount,
                     'voucher_id' => $voucher?->id,
                     'voucher_code' => $voucher?->code,
@@ -207,35 +252,34 @@ class POSController extends Controller
 
                     $product = $products->get($productId);
 
-                    if (!$product) {
-                        throw new \Exception("Product tidak ditemukan");
+                    if (! $product) {
+                        throw ValidationException::withMessages([
+                            'items' => 'Product tidak ditemukan',
+                        ]);
                     }
 
-                    // if ($product->stock < $totalQty) {
-                    //     throw new \Exception("Stok {$product->name} tidak mencukupi");
-                    // }
+                    if ((float) $product->stock < $totalQty) {
+                        throw ValidationException::withMessages([
+                            'items' => "Stok {$product->name} tidak mencukupi",
+                        ]);
+                    }
                 }
 
                 /**
                  * SIMPAN ORDER ITEMS (loop terpisah)
                  */
-                foreach ($payload['items'] as $it) {
-
-                    $product = null;
-
-                    if (!empty($it['product_id'])) {
-                        $product = $products->get((int) $it['product_id']); // 🔑 CAST INT
-                    }
+                foreach ($normalizedItems as $it) {
+                    $product = $it['product'];
 
                     $order->items()->create([
-                        'product_id' => $it['product_id'] ?? null,
+                        'product_id' => $product?->id,
                         'name'       => $it['name'],
-                        'cost'       => $product?->cost ?? 0, // ✅ BENAR
+                        'cost'       => $product?->cost ?? 0,
                         'price'      => $it['price'],
-                        'quantity_mins'   => $it['quantity_mins'],
-                        'subtotal'   => $it['price'] * $it['quantity_mins'],
-                        'totalcost'   => $product->cost * $it['quantity_mins'],
-                        'totalweight'   => $product->weight * $it['quantity_mins'],
+                        'quantity_mins'   => $it['qty'],
+                        'subtotal'   => $it['subtotal'],
+                        'totalcost'   => ($product?->cost ?? 0) * $it['qty'],
+                        'totalweight'   => ($product?->weight ?? 0) * $it['qty'],
                         'user_id'    => $order->user_id,
                         'created_by' => Auth::id(),
                         'updated_by' => Auth::id(),
@@ -312,10 +356,17 @@ class POSController extends Controller
                 'order_antrian' => $order->q,
             ]);
 
-        } catch (\Throwable $e) {
+        } catch (ValidationException $e) {
             return response()->json([
                 'ok' => false,
-                'message' => $e->getMessage(),
+                'message' => collect($e->errors())->flatten()->first(),
+            ], 422);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('POS CHECKOUT ERROR: ' . $e->getMessage());
+
+            return response()->json([
+                'ok' => false,
+                'message' => 'Checkout gagal. Silakan coba lagi.',
             ], 500);
         }
     }

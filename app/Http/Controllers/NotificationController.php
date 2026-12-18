@@ -48,11 +48,11 @@ class NotificationController extends Controller
             if ($notification->audience === 'admin' && !$user->is_admin) {
                 abort(403, 'Hanya admin yang dapat mengakses notifikasi ini.');
             }
+        }
 
-            // 3. Cek akses Branch
-            if (!is_null($notification->branch_id) && $notification->branch_id !== $user->branch_id) {
-                abort(403, 'Notifikasi ini milik branch lain.');
-            }
+        // 3. Cek akses Branch (berlaku juga untuk notifikasi privat)
+        if (!is_null($notification->branch_id) && (int) $notification->branch_id !== (int) $user->branch_id) {
+            abort(403, 'Notifikasi ini milik branch lain.');
         }
 
         // Jika lolos semua pengecekan di atas, tandai sebagai terbaca

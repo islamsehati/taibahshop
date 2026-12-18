@@ -18,8 +18,12 @@ class OrderNowController extends Controller
         $query = Product::query()->where('is_active', true)->where('is_public', true);
 
         $perpage = (int) $request->get('per_page', 100);
+        $allowedSorts = ['random', 'name', 'price', 'stock', 'created_at', 'updated_at'];
         $sortBy = $request->get('sort_by', 'updated_at');
-        $sortDirection = $request->get('sort_direction', 'desc');
+        if (! in_array($sortBy, $allowedSorts, true)) {
+            $sortBy = 'updated_at';
+        }
+        $sortDirection = $request->get('sort_direction', 'desc') === 'asc' ? 'asc' : 'desc';
 
         if (!$branch) {
             $storeId = (int) $request->get('store', 1);

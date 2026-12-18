@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class PenyesuaianStokController extends Controller
@@ -108,8 +109,12 @@ public function store(Request $request)
         'notes'          => 'required|string',
         'transfer_token' => 'nullable|string', // untuk TF IN
 
-        'items' => 'required_if:flag,opname,production,tf_out|array|min:1',
-        'items.*.product_id' => 'required_if:flag,opname,production,tf_out|integer',
+        'items' => 'required_if:flag,opname,production,tf_in,tf_out|array|min:1',
+        'items.*.product_id' => [
+            'required_if:flag,opname,production,tf_in,tf_out',
+            'integer',
+            Rule::exists('products', 'id')->where(fn ($q) => $q->where('branch_id', Auth::user()->branch_id)),
+        ],
 
         // opname
         'items.*.qty_system' => 'nullable|numeric',
@@ -156,11 +161,15 @@ public function store(Request $request)
                 ->where('transfer_token', $data['transfer_token'])
                 ->where('flag', 'tf_out')
                 ->where('status', 'new')
+                ->where('branch_id', '!=', Auth::user()->branch_id)
+                ->whereHas('branch', fn ($q) => $q->where('partner_id', Auth::user()->branch->partner_id))
                 ->lockForUpdate()
                 ->firstOrFail();
 
             foreach ($data['items'] as $item) {
-                $product = Product::lockForUpdate()->findOrFail($item['product_id']);
+                $product = Product::where('branch_id', Auth::user()->branch_id)
+                    ->lockForUpdate()
+                    ->findOrFail($item['product_id']);
 
                 $qtyIn = (float)($item['qty'] ?? 0);
                 if ($qtyIn === 0) continue; // skip kalau qty 0
@@ -208,7 +217,9 @@ public function store(Request $request)
         // =======================
         if ($data['flag'] !== 'tf_in') {
             foreach ($data['items'] ?? [] as $item) {
-                $product = Product::lockForUpdate()->findOrFail($item['product_id']);
+                $product = Product::where('branch_id', Auth::user()->branch_id)
+                    ->lockForUpdate()
+                    ->findOrFail($item['product_id']);
                 $cost    = (float)($product->cost ?? 0);
 
                 $qty = $this->resolveQuantity($data['flag'], $item);
@@ -283,6 +294,8 @@ public function getTransferToken($token)
         ->where('transfer_token', $token)
         ->where('flag', 'tf_out')
         ->where('status', 'new')
+        ->where('branch_id', '!=', auth()->user()->branch_id)
+        ->whereHas('branch', fn ($q) => $q->where('partner_id', auth()->user()->branch->partner_id))
         ->first();
 
     // Ambil semua product di cabang penerima
@@ -315,6 +328,10 @@ public function getTransferToken($token)
 * ===================================================== */
 public function edit(AdjustmentStock $adjustmentStock)
 {
+    if ((int) $adjustmentStock->branch_id !== (int) Auth::user()->branch_id) {
+        abort(403, 'Penyesuaian stok milik cabang lain.');
+    }
+
     $adjustmentStock->load('items.product', 'payments', 'branch');
 
     // Ambil semua adjustment lain dengan token yang sama
@@ -362,14 +379,25 @@ public function edit(AdjustmentStock $adjustmentStock)
 /* =====================================================
 * UPDATE
 * ===================================================== */
-public function update(Request $request, AdjustmentStock $adjustment)
+public function update(Request $request, AdjustmentStock $adjustmentStock)
 {
+    if ((int) $adjustmentStock->branch_id !== (int) Auth::user()->branch_id) {
+        abort(403, 'Penyesuaian stok milik cabang lain.');
+    }
+
+    $adjustment = $adjustmentStock;
+
     $data = $request->validate([
         'date'  => 'required|date',
         'notes' => 'required|string',
 
         'items' => 'required|array|min:1',
-        'items.*.product_id' => 'required|distinct|integer|exists:products,id',
+        'items.*.product_id' => [
+            'required',
+            'distinct',
+            'integer',
+            Rule::exists('products', 'id')->where(fn ($q) => $q->where('branch_id', Auth::user()->branch_id)),
+        ],
 
         // opname
         'items.*.qty_system' => 'nullable|numeric',
@@ -431,7 +459,9 @@ public function update(Request $request, AdjustmentStock $adjustment)
         // ==================================================
         foreach ($data['items'] as $item) {
 
-            $product = Product::lockForUpdate()->findOrFail($item['product_id']);
+            $product = Product::where('branch_id', Auth::user()->branch_id)
+                ->lockForUpdate()
+                ->findOrFail($item['product_id']);
             $cost    = (float)($product->cost ?? 0);
 
             $qty = $this->resolveQuantity($adjustment->flag, $item);
@@ -569,6 +599,10 @@ public function update(Request $request, AdjustmentStock $adjustment)
 * ===================================================== */
 public function destroy(AdjustmentStock $adjustmentStock)
 {
+    if ((int) $adjustmentStock->branch_id !== (int) Auth::user()->branch_id) {
+        abort(403, 'Penyesuaian stok milik cabang lain.');
+    }
+
     DB::transaction(function () use ($adjustmentStock) {
 
         foreach ($adjustmentStock->items as $item) {
@@ -602,11 +636,17 @@ public function destroy(AdjustmentStock $adjustmentStock)
 /* =====================================================
 * UPDATE STATUS
 * ===================================================== */
-public function editInfo(Request $request, AdjustmentStock $adjustment)
+public function editInfo(Request $request, AdjustmentStock $adjustmentStock)
 {
+    if ((int) $adjustmentStock->branch_id !== (int) Auth::user()->branch_id) {
+        abort(403, 'Penyesuaian stok milik cabang lain.');
+    }
+
     $request->validate([
         'status' => 'required|in:new,done,canceled',
     ]);
+
+    $adjustment = $adjustmentStock;
 
     $adjustment->update([
         'status' => $request->status,
@@ -833,6 +873,10 @@ private function resolveMutationType(string $flag, int $plus, int $min): string
 
     public function print(AdjustmentStock $adjustmentStock)
     {
+        if ((int) $adjustmentStock->branch_id !== (int) Auth::user()->branch_id) {
+            abort(403, 'Penyesuaian stok milik cabang lain.');
+        }
+
         // Pastikan relasi dimuat sesuai kebutuhan
         $adjustmentStock->load(['userCre', 'items.product']);
         // dd($adjustmentStock->toArray());
@@ -842,6 +886,10 @@ private function resolveMutationType(string $flag, int $plus, int $min): string
     }     
     public function printSuratJalan(AdjustmentStock $adjustmentStock)
     {
+        if ((int) $adjustmentStock->branch_id !== (int) Auth::user()->branch_id) {
+            abort(403, 'Penyesuaian stok milik cabang lain.');
+        }
+
         // Pastikan relasi dimuat sesuai kebutuhan
         $adjustmentStock->load(['userCre', 'items.product']);
         // dd($adjustmentStock->toArray());

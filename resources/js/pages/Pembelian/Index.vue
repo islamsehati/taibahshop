@@ -223,9 +223,14 @@ function formatDateForLaravel(d: string) {
 }
 
 function savePayment(data: any) {
+  const rawNominal = Number(data.nominal_mins ?? paymentForm.value.nominal_mins ?? 0);
+  if (!Number.isFinite(rawNominal) || rawNominal < 0) {
+    return alert('Nominal pembayaran tidak boleh negatif.');
+  }
+
   const payload = {
     payment_method: String(data.payment_method || paymentForm.value.payment_method || '').trim(),
-    nominal_mins: Number(data.nominal_mins ?? paymentForm.value.nominal_mins ?? 0),
+    nominal_mins: rawNominal,
     date: formatDateForLaravel(String(data.date ?? paymentForm.value.date ?? '')),
   };
 

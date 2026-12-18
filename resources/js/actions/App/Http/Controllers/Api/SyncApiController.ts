@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getOrders
-* @see app/Http/Controllers/Api/SyncApiController.php:312
+* @see app/Http/Controllers/Api/SyncApiController.php:337
 * @route '/api/sync/orders'
 */
 export const getOrders = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ getOrders.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getOrders
-* @see app/Http/Controllers/Api/SyncApiController.php:312
+* @see app/Http/Controllers/Api/SyncApiController.php:337
 * @route '/api/sync/orders'
 */
 getOrders.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ getOrders.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getOrders
-* @see app/Http/Controllers/Api/SyncApiController.php:312
+* @see app/Http/Controllers/Api/SyncApiController.php:337
 * @route '/api/sync/orders'
 */
 getOrders.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ getOrders.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getOrders
-* @see app/Http/Controllers/Api/SyncApiController.php:312
+* @see app/Http/Controllers/Api/SyncApiController.php:337
 * @route '/api/sync/orders'
 */
 getOrders.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ getOrders.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getOrders
-* @see app/Http/Controllers/Api/SyncApiController.php:312
+* @see app/Http/Controllers/Api/SyncApiController.php:337
 * @route '/api/sync/orders'
 */
 const getOrdersForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const getOrdersForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getOrders
-* @see app/Http/Controllers/Api/SyncApiController.php:312
+* @see app/Http/Controllers/Api/SyncApiController.php:337
 * @route '/api/sync/orders'
 */
 getOrdersForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ getOrdersForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getOrders
-* @see app/Http/Controllers/Api/SyncApiController.php:312
+* @see app/Http/Controllers/Api/SyncApiController.php:337
 * @route '/api/sync/orders'
 */
 getOrdersForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ getOrders.form = getOrdersForm
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::uploadOrders
-* @see app/Http/Controllers/Api/SyncApiController.php:76
+* @see app/Http/Controllers/Api/SyncApiController.php:77
 * @route '/api/sync/orders'
 */
 export const uploadOrders = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -97,7 +97,7 @@ uploadOrders.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::uploadOrders
-* @see app/Http/Controllers/Api/SyncApiController.php:76
+* @see app/Http/Controllers/Api/SyncApiController.php:77
 * @route '/api/sync/orders'
 */
 uploadOrders.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ uploadOrders.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::uploadOrders
-* @see app/Http/Controllers/Api/SyncApiController.php:76
+* @see app/Http/Controllers/Api/SyncApiController.php:77
 * @route '/api/sync/orders'
 */
 uploadOrders.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -116,7 +116,7 @@ uploadOrders.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::uploadOrders
-* @see app/Http/Controllers/Api/SyncApiController.php:76
+* @see app/Http/Controllers/Api/SyncApiController.php:77
 * @route '/api/sync/orders'
 */
 const uploadOrdersForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -126,7 +126,7 @@ const uploadOrdersForm = (options?: RouteQueryOptions): RouteFormDefinition<'pos
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::uploadOrders
-* @see app/Http/Controllers/Api/SyncApiController.php:76
+* @see app/Http/Controllers/Api/SyncApiController.php:77
 * @route '/api/sync/orders'
 */
 uploadOrdersForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -138,7 +138,7 @@ uploadOrders.form = uploadOrdersForm
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getProducts
-* @see app/Http/Controllers/Api/SyncApiController.php:45
+* @see app/Http/Controllers/Api/SyncApiController.php:46
 * @route '/api/sync/products'
 */
 export const getProducts = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -153,7 +153,7 @@ getProducts.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getProducts
-* @see app/Http/Controllers/Api/SyncApiController.php:45
+* @see app/Http/Controllers/Api/SyncApiController.php:46
 * @route '/api/sync/products'
 */
 getProducts.url = (options?: RouteQueryOptions) => {
@@ -162,7 +162,7 @@ getProducts.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getProducts
-* @see app/Http/Controllers/Api/SyncApiController.php:45
+* @see app/Http/Controllers/Api/SyncApiController.php:46
 * @route '/api/sync/products'
 */
 getProducts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -172,7 +172,7 @@ getProducts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getProducts
-* @see app/Http/Controllers/Api/SyncApiController.php:45
+* @see app/Http/Controllers/Api/SyncApiController.php:46
 * @route '/api/sync/products'
 */
 getProducts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -182,7 +182,7 @@ getProducts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getProducts
-* @see app/Http/Controllers/Api/SyncApiController.php:45
+* @see app/Http/Controllers/Api/SyncApiController.php:46
 * @route '/api/sync/products'
 */
 const getProductsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -192,7 +192,7 @@ const getProductsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getProducts
-* @see app/Http/Controllers/Api/SyncApiController.php:45
+* @see app/Http/Controllers/Api/SyncApiController.php:46
 * @route '/api/sync/products'
 */
 getProductsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -202,7 +202,7 @@ getProductsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 
 /**
 * @see \App\Http\Controllers\Api\SyncApiController::getProducts
-* @see app/Http/Controllers/Api/SyncApiController.php:45
+* @see app/Http/Controllers/Api/SyncApiController.php:46
 * @route '/api/sync/products'
 */
 getProductsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

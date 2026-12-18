@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 import transferB596af from './transfer'
 /**
 * @see \App\Http\Controllers\JournalController::index
-* @see app/Http/Controllers/JournalController.php:20
+* @see app/Http/Controllers/JournalController.php:21
 * @route '/jurnal'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +17,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\JournalController::index
-* @see app/Http/Controllers/JournalController.php:20
+* @see app/Http/Controllers/JournalController.php:21
 * @route '/jurnal'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -26,7 +26,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\JournalController::index
-* @see app/Http/Controllers/JournalController.php:20
+* @see app/Http/Controllers/JournalController.php:21
 * @route '/jurnal'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -36,7 +36,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\JournalController::index
-* @see app/Http/Controllers/JournalController.php:20
+* @see app/Http/Controllers/JournalController.php:21
 * @route '/jurnal'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -46,7 +46,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\JournalController::index
-* @see app/Http/Controllers/JournalController.php:20
+* @see app/Http/Controllers/JournalController.php:21
 * @route '/jurnal'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -56,7 +56,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\JournalController::index
-* @see app/Http/Controllers/JournalController.php:20
+* @see app/Http/Controllers/JournalController.php:21
 * @route '/jurnal'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -66,7 +66,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\JournalController::index
-* @see app/Http/Controllers/JournalController.php:20
+* @see app/Http/Controllers/JournalController.php:21
 * @route '/jurnal'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\JournalController::create
-* @see app/Http/Controllers/JournalController.php:190
+* @see app/Http/Controllers/JournalController.php:191
 * @route '/jurnal/create'
 */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -98,7 +98,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\JournalController::create
-* @see app/Http/Controllers/JournalController.php:190
+* @see app/Http/Controllers/JournalController.php:191
 * @route '/jurnal/create'
 */
 create.url = (options?: RouteQueryOptions) => {
@@ -107,7 +107,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\JournalController::create
-* @see app/Http/Controllers/JournalController.php:190
+* @see app/Http/Controllers/JournalController.php:191
 * @route '/jurnal/create'
 */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -117,7 +117,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\JournalController::create
-* @see app/Http/Controllers/JournalController.php:190
+* @see app/Http/Controllers/JournalController.php:191
 * @route '/jurnal/create'
 */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -127,7 +127,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\JournalController::create
-* @see app/Http/Controllers/JournalController.php:190
+* @see app/Http/Controllers/JournalController.php:191
 * @route '/jurnal/create'
 */
 const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -137,7 +137,7 @@ const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\JournalController::create
-* @see app/Http/Controllers/JournalController.php:190
+* @see app/Http/Controllers/JournalController.php:191
 * @route '/jurnal/create'
 */
 createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -147,7 +147,7 @@ createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\JournalController::create
-* @see app/Http/Controllers/JournalController.php:190
+* @see app/Http/Controllers/JournalController.php:191
 * @route '/jurnal/create'
 */
 createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +164,7 @@ create.form = createForm
 
 /**
 * @see \App\Http\Controllers\JournalController::store
-* @see app/Http/Controllers/JournalController.php:204
+* @see app/Http/Controllers/JournalController.php:205
 * @route '/jurnal/store'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -179,7 +179,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\JournalController::store
-* @see app/Http/Controllers/JournalController.php:204
+* @see app/Http/Controllers/JournalController.php:205
 * @route '/jurnal/store'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -188,7 +188,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\JournalController::store
-* @see app/Http/Controllers/JournalController.php:204
+* @see app/Http/Controllers/JournalController.php:205
 * @route '/jurnal/store'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -198,7 +198,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\JournalController::store
-* @see app/Http/Controllers/JournalController.php:204
+* @see app/Http/Controllers/JournalController.php:205
 * @route '/jurnal/store'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -208,7 +208,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\JournalController::store
-* @see app/Http/Controllers/JournalController.php:204
+* @see app/Http/Controllers/JournalController.php:205
 * @route '/jurnal/store'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -220,7 +220,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\JournalController::edit
-* @see app/Http/Controllers/JournalController.php:276
+* @see app/Http/Controllers/JournalController.php:277
 * @route '/jurnal/{journal}/edit'
 */
 export const edit = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -235,7 +235,7 @@ edit.definition = {
 
 /**
 * @see \App\Http\Controllers\JournalController::edit
-* @see app/Http/Controllers/JournalController.php:276
+* @see app/Http/Controllers/JournalController.php:277
 * @route '/jurnal/{journal}/edit'
 */
 edit.url = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -268,7 +268,7 @@ edit.url = (args: { journal: number | { id: number } } | [journal: number | { id
 
 /**
 * @see \App\Http\Controllers\JournalController::edit
-* @see app/Http/Controllers/JournalController.php:276
+* @see app/Http/Controllers/JournalController.php:277
 * @route '/jurnal/{journal}/edit'
 */
 edit.get = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -278,7 +278,7 @@ edit.get = (args: { journal: number | { id: number } } | [journal: number | { id
 
 /**
 * @see \App\Http\Controllers\JournalController::edit
-* @see app/Http/Controllers/JournalController.php:276
+* @see app/Http/Controllers/JournalController.php:277
 * @route '/jurnal/{journal}/edit'
 */
 edit.head = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -288,7 +288,7 @@ edit.head = (args: { journal: number | { id: number } } | [journal: number | { i
 
 /**
 * @see \App\Http\Controllers\JournalController::edit
-* @see app/Http/Controllers/JournalController.php:276
+* @see app/Http/Controllers/JournalController.php:277
 * @route '/jurnal/{journal}/edit'
 */
 const editForm = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -298,7 +298,7 @@ const editForm = (args: { journal: number | { id: number } } | [journal: number 
 
 /**
 * @see \App\Http\Controllers\JournalController::edit
-* @see app/Http/Controllers/JournalController.php:276
+* @see app/Http/Controllers/JournalController.php:277
 * @route '/jurnal/{journal}/edit'
 */
 editForm.get = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -308,7 +308,7 @@ editForm.get = (args: { journal: number | { id: number } } | [journal: number | 
 
 /**
 * @see \App\Http\Controllers\JournalController::edit
-* @see app/Http/Controllers/JournalController.php:276
+* @see app/Http/Controllers/JournalController.php:277
 * @route '/jurnal/{journal}/edit'
 */
 editForm.head = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -325,7 +325,7 @@ edit.form = editForm
 
 /**
 * @see \App\Http\Controllers\JournalController::update
-* @see app/Http/Controllers/JournalController.php:304
+* @see app/Http/Controllers/JournalController.php:309
 * @route '/jurnal/{journal}'
 */
 export const update = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -340,7 +340,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\JournalController::update
-* @see app/Http/Controllers/JournalController.php:304
+* @see app/Http/Controllers/JournalController.php:309
 * @route '/jurnal/{journal}'
 */
 update.url = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -373,7 +373,7 @@ update.url = (args: { journal: number | { id: number } } | [journal: number | { 
 
 /**
 * @see \App\Http\Controllers\JournalController::update
-* @see app/Http/Controllers/JournalController.php:304
+* @see app/Http/Controllers/JournalController.php:309
 * @route '/jurnal/{journal}'
 */
 update.put = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -383,7 +383,7 @@ update.put = (args: { journal: number | { id: number } } | [journal: number | { 
 
 /**
 * @see \App\Http\Controllers\JournalController::update
-* @see app/Http/Controllers/JournalController.php:304
+* @see app/Http/Controllers/JournalController.php:309
 * @route '/jurnal/{journal}'
 */
 const updateForm = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -398,7 +398,7 @@ const updateForm = (args: { journal: number | { id: number } } | [journal: numbe
 
 /**
 * @see \App\Http\Controllers\JournalController::update
-* @see app/Http/Controllers/JournalController.php:304
+* @see app/Http/Controllers/JournalController.php:309
 * @route '/jurnal/{journal}'
 */
 updateForm.put = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -415,7 +415,7 @@ update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\JournalController::destroy
-* @see app/Http/Controllers/JournalController.php:386
+* @see app/Http/Controllers/JournalController.php:404
 * @route '/jurnal/{journal}'
 */
 export const destroy = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -430,7 +430,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\JournalController::destroy
-* @see app/Http/Controllers/JournalController.php:386
+* @see app/Http/Controllers/JournalController.php:404
 * @route '/jurnal/{journal}'
 */
 destroy.url = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -463,7 +463,7 @@ destroy.url = (args: { journal: number | { id: number } } | [journal: number | {
 
 /**
 * @see \App\Http\Controllers\JournalController::destroy
-* @see app/Http/Controllers/JournalController.php:386
+* @see app/Http/Controllers/JournalController.php:404
 * @route '/jurnal/{journal}'
 */
 destroy.delete = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -473,7 +473,7 @@ destroy.delete = (args: { journal: number | { id: number } } | [journal: number 
 
 /**
 * @see \App\Http\Controllers\JournalController::destroy
-* @see app/Http/Controllers/JournalController.php:386
+* @see app/Http/Controllers/JournalController.php:404
 * @route '/jurnal/{journal}'
 */
 const destroyForm = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -488,7 +488,7 @@ const destroyForm = (args: { journal: number | { id: number } } | [journal: numb
 
 /**
 * @see \App\Http\Controllers\JournalController::destroy
-* @see app/Http/Controllers/JournalController.php:386
+* @see app/Http/Controllers/JournalController.php:404
 * @route '/jurnal/{journal}'
 */
 destroyForm.delete = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -505,7 +505,7 @@ destroy.form = destroyForm
 
 /**
 * @see \App\Http\Controllers\JournalController::transfer
-* @see app/Http/Controllers/JournalController.php:993
+* @see app/Http/Controllers/JournalController.php:1018
 * @route '/jurnal-transfer'
 */
 export const transfer = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -520,7 +520,7 @@ transfer.definition = {
 
 /**
 * @see \App\Http\Controllers\JournalController::transfer
-* @see app/Http/Controllers/JournalController.php:993
+* @see app/Http/Controllers/JournalController.php:1018
 * @route '/jurnal-transfer'
 */
 transfer.url = (options?: RouteQueryOptions) => {
@@ -529,7 +529,7 @@ transfer.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\JournalController::transfer
-* @see app/Http/Controllers/JournalController.php:993
+* @see app/Http/Controllers/JournalController.php:1018
 * @route '/jurnal-transfer'
 */
 transfer.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -539,7 +539,7 @@ transfer.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\JournalController::transfer
-* @see app/Http/Controllers/JournalController.php:993
+* @see app/Http/Controllers/JournalController.php:1018
 * @route '/jurnal-transfer'
 */
 transfer.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -549,7 +549,7 @@ transfer.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\JournalController::transfer
-* @see app/Http/Controllers/JournalController.php:993
+* @see app/Http/Controllers/JournalController.php:1018
 * @route '/jurnal-transfer'
 */
 const transferForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -559,7 +559,7 @@ const transferForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\JournalController::transfer
-* @see app/Http/Controllers/JournalController.php:993
+* @see app/Http/Controllers/JournalController.php:1018
 * @route '/jurnal-transfer'
 */
 transferForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -569,7 +569,7 @@ transferForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\JournalController::transfer
-* @see app/Http/Controllers/JournalController.php:993
+* @see app/Http/Controllers/JournalController.php:1018
 * @route '/jurnal-transfer'
 */
 transferForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
