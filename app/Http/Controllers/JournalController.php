@@ -33,7 +33,7 @@ class JournalController extends Controller
             $endDate   = Carbon::today()->toDateString();
         }
 
-        $allowedColumns = ['date', 'akun_akun', 'mutation_type', 'created_at', 'updated_at'];
+        $allowedColumns = ['date', 'payment_method', 'mutation_type', 'created_at', 'updated_at'];
         $orderBy  = $request->input('order_by', 'date');
         $orderDir = $request->input('order_dir', 'desc');
 
@@ -1048,16 +1048,26 @@ public function createTransfer(Request $request)
     $sourceBranch = Auth::user()->branch_id;
     $targetBranch = (int) $validated['target_branch_id'];
 
-    if ((int) $sourceBranch === $targetBranch) {
+    $sameBranch = (int) $sourceBranch === $targetBranch;
+
+    // Transfer antar dompet di cabang yang sama: dompet tujuan harus berbeda
+    if ($sameBranch && $validated['source_cash_account'] === $validated['target_cash_account']) {
         return back()->withErrors([
-            'target_branch_id' => 'Cabang tujuan tidak boleh sama',
+            'target_cash_account' => 'Dompet tujuan tidak boleh sama',
         ]);
     }
 
-    DB::transaction(function () use ($validated, $sourceBranch, $targetBranch) {
+    DB::transaction(function () use ($validated, $sourceBranch, $targetBranch, $sameBranch) {
 
         $trxDate = Carbon::createFromFormat('Y-m-d\TH:i', $validated['date']);
         $code = 'TRF' . now()->format('YmdHis').'#'.Auth::user()->branch_id.'-'.Auth::user()->id;
+
+        $sourceName = $sameBranch
+            ? $this->accountName($validated['source_cash_account'])
+            : \App\Models\Branch::find($sourceBranch)->name;
+        $targetName = $sameBranch
+            ? $this->accountName($validated['target_cash_account'])
+            : \App\Models\Branch::find($targetBranch)->name;
 
         // ===============================
         // JOURNAL PENGIRIM (OUT)
@@ -1072,7 +1082,7 @@ public function createTransfer(Request $request)
 
         $paymentOut = $journalOut->payments()->create([
             'date' => $trxDate,
-            'notes' => $validated['description'] . " ke " . \App\Models\Branch::find($targetBranch)->name,
+            'notes' => $validated['description'] . " ke " . $targetName,
             'mutation_type' => 'Transfer Antar Cabang',
 
             // 🔴 OUT
@@ -1101,7 +1111,7 @@ public function createTransfer(Request $request)
 
         $paymentIn = $journalIn->payments()->create([
             'date' => $trxDate,
-            'notes' => '[TRANSFER MASUK] ' . $validated['description'] . " dari " . \App\Models\Branch::find($sourceBranch)->name,
+            'notes' => '[TRANSFER MASUK] ' . $validated['description'] . " dari " . $sourceName,
             'mutation_type' => 'Transfer Antar Cabang',
 
             // 🟢 IN
@@ -1143,10 +1153,14 @@ public function editTransfer(Journal $journal)
     $pair = $outJournal->pair;
     $pairPayment = $pair?->payments()->first();
     $targetBranch = $pair?->branch;
+    $sameBranch = $pair && (int) $pair->branch_id === (int) $outJournal->branch_id;
+    $targetLabel = $sameBranch
+        ? $this->accountName((string) ($pairPayment?->debit_akun ?? ''))
+        : $targetBranch?->name;
 
     $description = $this->extractTransferDescription(
         $paymentOut->notes,
-        $targetBranch?->name
+        $targetLabel
     );
 
     return Inertia::render('Journal/TransferEdit', [
@@ -1183,13 +1197,25 @@ public function updateTransfer(Request $request, Journal $journal)
         'target_cash_account' => ['required', 'string', Rule::in($allowedAccounts)],
     ]);
 
-    DB::transaction(function () use ($outJournal, $pair, $validated) {
+    $sameBranch = (int) $outJournal->branch_id === (int) $pair->branch_id;
+
+    if ($sameBranch && $validated['source_cash_account'] === $validated['target_cash_account']) {
+        return back()->withErrors([
+            'target_cash_account' => 'Dompet tujuan tidak boleh sama',
+        ]);
+    }
+
+    DB::transaction(function () use ($outJournal, $pair, $validated, $sameBranch) {
         $trxDate = Carbon::createFromFormat('Y-m-d\TH:i', $validated['date']);
         $sourceBranch = $outJournal->branch;
         $targetBranch = $pair->branch;
         $description = trim((string) ($validated['description'] ?? ''));
-        $sourceName = trim((string) ($sourceBranch?->name ?? ''));
-        $targetName = trim((string) ($targetBranch?->name ?? ''));
+        $sourceName = $sameBranch
+            ? $this->accountName($validated['source_cash_account'])
+            : trim((string) ($sourceBranch?->name ?? ''));
+        $targetName = $sameBranch
+            ? $this->accountName($validated['target_cash_account'])
+            : trim((string) ($targetBranch?->name ?? ''));
 
         $outNotes = $targetName !== ''
             ? $description . ' ke ' . $targetName
@@ -1262,6 +1288,18 @@ private function extractTransferDescription(?string $notes, ?string $targetBranc
     }
 
     return $notes;
+}
+
+
+private function accountName(string $code): string
+{
+    foreach ($this->accounts() as $account) {
+        if ($account['code'] === $code) {
+            return $account['name'];
+        }
+    }
+
+    return $code;
 }
 
 

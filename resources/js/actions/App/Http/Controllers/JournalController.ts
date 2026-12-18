@@ -641,7 +641,7 @@ createTransfer.form = createTransferForm
 
 /**
 * @see \App\Http\Controllers\JournalController::editTransfer
-* @see app/Http/Controllers/JournalController.php:1139
+* @see app/Http/Controllers/JournalController.php:1149
 * @route '/jurnal-transfer/{journal}/edit'
 */
 export const editTransfer = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -656,7 +656,7 @@ editTransfer.definition = {
 
 /**
 * @see \App\Http\Controllers\JournalController::editTransfer
-* @see app/Http/Controllers/JournalController.php:1139
+* @see app/Http/Controllers/JournalController.php:1149
 * @route '/jurnal-transfer/{journal}/edit'
 */
 editTransfer.url = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -689,7 +689,7 @@ editTransfer.url = (args: { journal: number | { id: number } } | [journal: numbe
 
 /**
 * @see \App\Http\Controllers\JournalController::editTransfer
-* @see app/Http/Controllers/JournalController.php:1139
+* @see app/Http/Controllers/JournalController.php:1149
 * @route '/jurnal-transfer/{journal}/edit'
 */
 editTransfer.get = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -699,7 +699,7 @@ editTransfer.get = (args: { journal: number | { id: number } } | [journal: numbe
 
 /**
 * @see \App\Http\Controllers\JournalController::editTransfer
-* @see app/Http/Controllers/JournalController.php:1139
+* @see app/Http/Controllers/JournalController.php:1149
 * @route '/jurnal-transfer/{journal}/edit'
 */
 editTransfer.head = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -709,7 +709,7 @@ editTransfer.head = (args: { journal: number | { id: number } } | [journal: numb
 
 /**
 * @see \App\Http\Controllers\JournalController::editTransfer
-* @see app/Http/Controllers/JournalController.php:1139
+* @see app/Http/Controllers/JournalController.php:1149
 * @route '/jurnal-transfer/{journal}/edit'
 */
 const editTransferForm = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -719,7 +719,7 @@ const editTransferForm = (args: { journal: number | { id: number } } | [journal:
 
 /**
 * @see \App\Http\Controllers\JournalController::editTransfer
-* @see app/Http/Controllers/JournalController.php:1139
+* @see app/Http/Controllers/JournalController.php:1149
 * @route '/jurnal-transfer/{journal}/edit'
 */
 editTransferForm.get = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -729,7 +729,7 @@ editTransferForm.get = (args: { journal: number | { id: number } } | [journal: n
 
 /**
 * @see \App\Http\Controllers\JournalController::editTransfer
-* @see app/Http/Controllers/JournalController.php:1139
+* @see app/Http/Controllers/JournalController.php:1149
 * @route '/jurnal-transfer/{journal}/edit'
 */
 editTransferForm.head = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -746,7 +746,7 @@ editTransfer.form = editTransferForm
 
 /**
 * @see \App\Http\Controllers\JournalController::updateTransfer
-* @see app/Http/Controllers/JournalController.php:1167
+* @see app/Http/Controllers/JournalController.php:1181
 * @route '/jurnal-transfer/{journal}'
 */
 export const updateTransfer = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -761,7 +761,7 @@ updateTransfer.definition = {
 
 /**
 * @see \App\Http\Controllers\JournalController::updateTransfer
-* @see app/Http/Controllers/JournalController.php:1167
+* @see app/Http/Controllers/JournalController.php:1181
 * @route '/jurnal-transfer/{journal}'
 */
 updateTransfer.url = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -794,7 +794,7 @@ updateTransfer.url = (args: { journal: number | { id: number } } | [journal: num
 
 /**
 * @see \App\Http\Controllers\JournalController::updateTransfer
-* @see app/Http/Controllers/JournalController.php:1167
+* @see app/Http/Controllers/JournalController.php:1181
 * @route '/jurnal-transfer/{journal}'
 */
 updateTransfer.put = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -804,7 +804,7 @@ updateTransfer.put = (args: { journal: number | { id: number } } | [journal: num
 
 /**
 * @see \App\Http\Controllers\JournalController::updateTransfer
-* @see app/Http/Controllers/JournalController.php:1167
+* @see app/Http/Controllers/JournalController.php:1181
 * @route '/jurnal-transfer/{journal}'
 */
 const updateTransferForm = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -819,7 +819,7 @@ const updateTransferForm = (args: { journal: number | { id: number } } | [journa
 
 /**
 * @see \App\Http\Controllers\JournalController::updateTransfer
-* @see app/Http/Controllers/JournalController.php:1167
+* @see app/Http/Controllers/JournalController.php:1181
 * @route '/jurnal-transfer/{journal}'
 */
 updateTransferForm.put = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -836,7 +836,7 @@ updateTransfer.form = updateTransferForm
 
 /**
 * @see \App\Http\Controllers\JournalController::destroyTransfer
-* @see app/Http/Controllers/JournalController.php:1290
+* @see app/Http/Controllers/JournalController.php:1328
 * @route '/jurnal-transfer/{journal}'
 */
 export const destroyTransfer = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -851,7 +851,7 @@ destroyTransfer.definition = {
 
 /**
 * @see \App\Http\Controllers\JournalController::destroyTransfer
-* @see app/Http/Controllers/JournalController.php:1290
+* @see app/Http/Controllers/JournalController.php:1328
 * @route '/jurnal-transfer/{journal}'
 */
 destroyTransfer.url = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -884,7 +884,7 @@ destroyTransfer.url = (args: { journal: number | { id: number } } | [journal: nu
 
 /**
 * @see \App\Http\Controllers\JournalController::destroyTransfer
-* @see app/Http/Controllers/JournalController.php:1290
+* @see app/Http/Controllers/JournalController.php:1328
 * @route '/jurnal-transfer/{journal}'
 */
 destroyTransfer.delete = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -894,7 +894,7 @@ destroyTransfer.delete = (args: { journal: number | { id: number } } | [journal:
 
 /**
 * @see \App\Http\Controllers\JournalController::destroyTransfer
-* @see app/Http/Controllers/JournalController.php:1290
+* @see app/Http/Controllers/JournalController.php:1328
 * @route '/jurnal-transfer/{journal}'
 */
 const destroyTransferForm = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -909,7 +909,7 @@ const destroyTransferForm = (args: { journal: number | { id: number } } | [journ
 
 /**
 * @see \App\Http\Controllers\JournalController::destroyTransfer
-* @see app/Http/Controllers/JournalController.php:1290
+* @see app/Http/Controllers/JournalController.php:1328
 * @route '/jurnal-transfer/{journal}'
 */
 destroyTransferForm.delete = (args: { journal: number | { id: number } } | [journal: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

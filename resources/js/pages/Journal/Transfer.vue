@@ -3,6 +3,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import { Head, router } from '@inertiajs/vue3'
 import { ref, computed, watch } from 'vue'
 import SearchableSelect from '@/components/SearchableSelect.vue'
+import { toast } from 'vue-sonner'
 
 /* ===============================
    PROPS
@@ -50,7 +51,12 @@ watch(nominalDisplay, (val) => {
    SUBMIT
 =============================== */
 function submit() {
-  router.post('jurnal-transfer/store', form.value)
+  router.post('/jurnal-transfer/store', form.value, {
+    onError: (e) => {
+      const first = Object.values(e ?? {})[0]
+      toast.error(typeof first === 'string' ? first : 'Gagal mengirim transfer')
+    }
+  })
 }
 
 /* ===============================
@@ -159,7 +165,7 @@ const breadcrumbs = [
 
       <!-- INFO -->
       <div class="text-sm text-gray-600 italic">
-        ℹ️ Sistem otomatis mencatat <b>Nominal Antar Cabang</b>. 
+        ℹ️ Pilih cabang sendiri untuk transfer antar dompet di cabang yang sama. Sistem otomatis mencatat journal keluar dan masuk.
       </div>
 
       <button

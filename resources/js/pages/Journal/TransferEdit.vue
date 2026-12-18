@@ -3,6 +3,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import { Head, router } from '@inertiajs/vue3'
 import { ref, computed, watch } from 'vue'
 import SearchableSelect from '@/components/SearchableSelect.vue'
+import { toast } from 'vue-sonner'
 
 const props = defineProps<{
   transfer: {
@@ -30,7 +31,7 @@ const form = ref({
 })
 
 const nominalDisplay = ref(
-  String(props.transfer.nominal ?? '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  Number(props.transfer.nominal ?? 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 )
 
 watch(nominalDisplay, (val) => {
@@ -40,7 +41,12 @@ watch(nominalDisplay, (val) => {
 })
 
 function submit() {
-  router.put(`/jurnal-transfer/${props.transfer.id}`, form.value)
+  router.put(`/jurnal-transfer/${props.transfer.id}`, form.value, {
+    onError: (e) => {
+      const first = Object.values(e ?? {})[0]
+      toast.error(typeof first === 'string' ? first : 'Gagal memperbarui transfer')
+    }
+  })
 }
 
 const cashBankOptions = computed(() =>

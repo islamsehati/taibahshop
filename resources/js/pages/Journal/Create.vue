@@ -108,7 +108,8 @@ watch(nominalDisplay, (val) => {
 function submit() {
   router.post('/jurnal/store', form.value, {
     onError: (e) => {
-      console.error(e)
+      const first = Object.values(e ?? {})[0]
+      toast.error(typeof first === 'string' ? first : 'Gagal menyimpan journal')
     }
   })
 }

@@ -3,6 +3,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import { Head, router } from '@inertiajs/vue3'
 import { computed, ref, watch } from 'vue'
 import SearchableSelect from '@/components/SearchableSelect.vue'
+import { toast } from 'vue-sonner'
 
 /* ===============================
    PROPS
@@ -80,7 +81,7 @@ watch(
 /* ===============================
    NOMINAL FORMAT (1.000.000)
 =============================== */
-const nominalDisplay = ref(form.value.nominal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'))
+const nominalDisplay = ref(Number(form.value.nominal).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'))
 
 watch(nominalDisplay, (val) => {
   const numeric = val.replace(/\D/g, '')
@@ -94,7 +95,8 @@ watch(nominalDisplay, (val) => {
 function submit() {
   router.put(`/jurnal/${props.journal.id}`, form.value, {
     onError: (e) => {
-      console.error(e)
+      const first = Object.values(e ?? {})[0]
+      toast.error(typeof first === 'string' ? first : 'Gagal memperbarui journal')
     }
   })
 }
