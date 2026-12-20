@@ -14,7 +14,8 @@ import {
   AlertCircle,
   Plus,
   PackageSearch,
-  Check
+  Check,
+  Menu
 } from 'lucide-vue-next';
 
 import {
@@ -34,7 +35,7 @@ import {
 } from "@/components/ui/dialog";
 
 import PaymentFormModal from '@/components/PaymentFormModal.vue';
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onUnmounted } from 'vue';
 import { toast } from "vue-sonner";
 
 import QrScannerModal from '@/components/QrScannerModal.vue';
@@ -322,6 +323,160 @@ function bulkLunaskan(order: any) {
 
   // 🔥 langsung pakai logic existing
   savePayment(paymentForm.value)
+}
+
+// =======================
+// PILIH KARTU (CENTANG)
+// =======================
+const selectMode = ref(false)
+const showBulkMenu = ref(false)
+const isBulkUpdating = ref(false)
+const selectedIds = ref<number[]>([])
+const selectedCount = computed(() => selectedIds.value.length)
+const floatingRef = ref<HTMLElement | null>(null)
+
+// Tombol pilih: nyalakan mode pilih dan buka menu, lalu tutup / buka menu
+function toggleSelectMode() {
+  if (isBulkUpdating.value) return
+  if (!selectMode.value) {
+    selectMode.value = true
+    showBulkMenu.value = true
+    return
+  }
+  showBulkMenu.value = !showBulkMenu.value
+}
+
+function exitSelectMode() {
+  selectMode.value = false
+  showBulkMenu.value = false
+  clearSelection()
+}
+
+function isSelected(id: number) {
+  return selectedIds.value.includes(id)
+}
+
+// Klik di mana saja pada kartu saat mode pilih = centang / batal centang
+function onCardClick(e: MouseEvent, id: number) {
+  if (!selectMode.value) return
+  e.preventDefault()
+  e.stopPropagation()
+  if (!isBulkUpdating.value) toggleSelect(id)
+}
+
+function toggleSelect(id: number) {
+  if (isSelected(id)) {
+    selectedIds.value = selectedIds.value.filter((x) => x !== id)
+  } else {
+    selectedIds.value = [...selectedIds.value, id]
+  }
+}
+
+function clearSelection() {
+  selectedIds.value = []
+}
+
+const allSelected = computed(() => {
+  const list = props.orders?.data ?? []
+  return list.length > 0 && list.every((o: any) => isSelected(o.id))
+})
+
+function selectAll() {
+  if (isBulkUpdating.value) return
+  if (allSelected.value) {
+    selectedIds.value = []
+    return
+  }
+  selectedIds.value = (props.orders?.data ?? []).map((o: any) => o.id)
+}
+
+// Tutup menu saat klik di luar menu atau tekan Escape
+function onOutsideClick(e: MouseEvent) {
+  if (floatingRef.value && !floatingRef.value.contains(e.target as Node)) {
+    showBulkMenu.value = false
+  }
+}
+
+function onEscape(e: KeyboardEvent) {
+  if (e.key === 'Escape') showBulkMenu.value = false
+}
+
+watch(showBulkMenu, (open) => {
+  if (open) {
+    document.addEventListener('click', onOutsideClick, true)
+    document.addEventListener('keydown', onEscape)
+  } else {
+    document.removeEventListener('click', onOutsideClick, true)
+    document.removeEventListener('keydown', onEscape)
+  }
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', onOutsideClick, true)
+  document.removeEventListener('keydown', onEscape)
+})
+
+// Filter berubah -> reset pilihan
+watch([paymentStatus, orderStatus, searchQuery, startDate, endDate], () => {
+  clearSelection()
+})
+
+// Pindah halaman -> reset pilihan
+watch(() => props.orders?.current_page, () => {
+  clearSelection()
+})
+
+const statusOptions = [
+  { value: 'new', label: 'Set: New', class: 'text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-800' },
+  { value: 'processing', label: 'Set: Processing', class: 'text-yellow-600 hover:bg-yellow-50 dark:hover:bg-gray-800' },
+  { value: 'shipped', label: 'Set: Shipped', class: 'hover:bg-gray-100 dark:hover:bg-gray-800' },
+  { value: 'delivered', label: 'Set: Delivered', class: 'text-green-600 hover:bg-green-50 dark:hover:bg-gray-800' },
+  { value: 'canceled', label: 'Set: Canceled', class: 'text-red-600 hover:bg-red-50 dark:hover:bg-gray-800' },
+]
+
+// Ubah status semua kartu yang dipilih (berurutan)
+function bulkUpdateStatus(status: string) {
+  if (isBulkUpdating.value) return
+  const targets = props.orders.data.filter((o: any) => isSelected(o.id))
+  if (targets.length === 0) return
+
+  isBulkUpdating.value = true
+
+  const run = (i: number) => {
+    if (i >= targets.length) {
+      isBulkUpdating.value = false
+      exitSelectMode()
+      return
+    }
+    const order = targets[i]
+    let ok = false
+    router.put(
+      `/penjualan/${order.id}/editinfo`,
+      {
+        date: order.date,
+        status: status,
+        type: order.type,
+        notes: order.notes ?? '',
+      },
+      {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => {
+          ok = true
+        },
+        onFinish: () => {
+          // Gagal / dibatalkan: hentikan antrean, pilihan tetap ada
+          if (!ok) {
+            isBulkUpdating.value = false
+            return
+          }
+          run(i + 1)
+        },
+      }
+    )
+  }
+
+  run(0)
 }
 
 // SCANNER MODE
@@ -633,8 +788,23 @@ function onQrScanned(code: string) {
               <ContextMenuTrigger>
                 <div
                   class="relative p-4 rounded-lg select-none hover:shadow-xl transition-all duration-500"
-                  :class="Number(calcSisa(o)) > 0 ? 'bg-red-200 dark:bg-red-900' : 'bg-background'"
+                  :class="[
+                    Number(calcSisa(o)) > 0 ? 'bg-red-200 dark:bg-red-900' : 'bg-background',
+                    { 'ring-2 ring-inset ring-blue-500': isSelected(o.id), 'cursor-pointer': selectMode },
+                  ]"
+                  @click.capture="onCardClick($event, o.id)"
                 >
+                  <!-- TANDA CENTANG (SUDUT KANAN ATAS, HANYA SAAT TERPILIH) -->
+                  <div
+                    v-if="selectMode && isSelected(o.id)"
+                    aria-hidden="true"
+                    class="pointer-events-none absolute top-0 right-0 z-20 flex items-center justify-center size-7
+                          rounded-tr-lg rounded-bl-lg border-l border-b transition-colors
+                          bg-blue-600 border-blue-600 text-white"
+                  >
+                    <Check class="size-4" />
+                  </div>
+
                   <!-- BULK LUNASKAN BUTTON -->
                   <button
                     v-if="bulkMode && calcSisa(o) > 0"
@@ -804,31 +974,96 @@ function onQrScanned(code: string) {
       </nav>
     </div>   
 
-    <!-- FLOATING BUTTON -->
-    <!-- CREATE -->
+    <!-- FLOATING BUTTONS -->
     <div class="pb-24">
-      <Link
-        href="/penjualan/buat/baru"
-        class="fixed bottom-6 right-6 z-50"
-      >
+      <div ref="floatingRef" class="fixed bottom-6 right-6 z-50 flex flex-col items-center gap-2">
+
+        <!-- MENU UBAH STATUS -->
         <div
-          class="
-            flex items-center justify-center
-            size-12
-            rounded-full
-            bg-blue-600
-            text-white
-            shadow-lg
-            hover:bg-blue-700
-            active:scale-95
-            transition
-            focus:outline-none
-            focus:ring-2 focus:ring-blue-400 focus:ring-offset-2
-          "
+          v-if="showBulkMenu"
+          class="absolute bottom-full right-0 mb-2 w-48 rounded-lg shadow-xl
+                bg-white dark:bg-gray-900 border overflow-hidden"
         >
-          <Plus class="size-6" />
+          <div
+            v-if="isBulkUpdating || selectedCount > 0"
+            class="px-3 py-2 text-xs font-medium border-b text-gray-500"
+          >
+            {{ isBulkUpdating ? 'Menyimpan...' : `${selectedCount} kartu dipilih` }}
+          </div>
+
+          <button
+            type="button"
+            @click="selectAll"
+            :disabled="isBulkUpdating || props.orders.data.length === 0"
+            class="w-full text-left px-3 py-2 text-sm font-medium hover:bg-blue-50 dark:hover:bg-gray-800 text-blue-600 border-b disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {{ allSelected ? 'Batalkan semua' : 'Pilih semua' }}
+          </button>
+
+          <button
+            v-for="s in statusOptions"
+            :key="s.value"
+            type="button"
+            @click="bulkUpdateStatus(s.value)"
+            :disabled="selectedCount === 0 || isBulkUpdating"
+            class="w-full text-left px-3 py-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            :class="s.class"
+          >
+            {{ s.label }}
+          </button>
+
+          <div class="border-t"></div>
+
+          <button
+            type="button"
+            @click="exitSelectMode"
+            :disabled="isBulkUpdating"
+            class="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Selesai pilih
+          </button>
         </div>
-      </Link>
+
+        <!-- TOMBOL PILIH (KECIL, DI ATAS TOMBOL PLUS) -->
+        <button
+          type="button"
+          @click="toggleSelectMode"
+          :disabled="isBulkUpdating"
+          :title="selectMode ? (showBulkMenu ? 'Tutup menu' : 'Ubah status') : 'Pilih kartu'"
+          class="flex items-center justify-center size-9 rounded-full shadow-md
+                active:scale-95 transition border-2 border-white
+                focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:opacity-60"
+          :class="selectMode
+            ? (showBulkMenu ? 'bg-blue-700 text-white hover:bg-blue-800' : 'bg-blue-600 text-white hover:bg-blue-700')
+            : 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50'"
+        >
+          <Menu v-if="selectMode" class="size-5" />
+          <Check v-else class="size-5" />
+        </button>
+
+        <!-- CREATE -->
+        <Link
+          href="/penjualan/buat/baru"
+        >
+          <div
+            class="
+              flex items-center justify-center
+              size-12
+              rounded-full
+              bg-blue-600
+              text-white
+              shadow-lg
+              hover:bg-blue-700
+              active:scale-95
+              transition
+              focus:outline-none
+              focus:ring-2 focus:ring-blue-400 focus:ring-offset-2
+            "
+          >
+            <Plus class="size-6" />
+          </div>
+        </Link>
+      </div>
     </div>
 
     <PaymentFormModal

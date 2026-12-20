@@ -10,6 +10,12 @@
       @clear-group="clearActiveGroupCart"
     />
 
+    <div class="flex-1 relative">
+      <div @click="() => { cartOpen = true; }" class="hidden sm:flex cursor-pointer absolute -translate-1/2 top-1/2 left-1/2 z-20 bg-blue-500 text-white px-2 py-1 rounded-lg shadow-lg hover:bg-blue-600 transition-colors duration-300">
+        Buka CART
+      </div>
+    </div>
+
     <!-- Product list -->
     <div ref="scrollContainer" class="overflow-auto ms-auto w-full sm:w-[calc(100vw-20rem)] lg:w-[calc(100vw-24rem)] pb-16 bg-linear-to-br from-blue-200 to-green-300 dark:from-blue-950 dark:to-green-950 from-10% to-90%">
       <div class="flex items-center justify-between sticky top-0 mb-0.5 p-4 backdrop-blur-xl">
