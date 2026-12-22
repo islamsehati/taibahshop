@@ -846,6 +846,10 @@ function onQrScanned(code: string) {
                     </div>
                   </div>
                     
+                  <div v-if="(o.type === 'delivery' || o.type === 'delivery_m') && o.delivery_to" class="mt-2 text-xs text-orange-600 dark:text-orange-400 truncate">
+                    Kirim ke: <span class="font-semibold">{{ o.delivery_to }}</span>
+                  </div>
+
                   <div class="bg-accent mt-2 py-1 px-2 rounded line-clamp-1">
                     <div class="font-sm text-gray-500">{{o.notes || '-'}}</div>
                   </div>

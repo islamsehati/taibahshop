@@ -66,6 +66,13 @@ onMounted(() => {
       </div>
     </section>
 
+    <section v-if="(props.order.type === 'delivery' || props.order.type === 'delivery_m') && props.order.delivery_to" class="text-sm border-b border-dashed pb-2">
+      <div class="flex justify-between gap-2">
+        <span>Kirim ke:</span>
+        <span class="font-bold text-right">{{ props.order.delivery_to }}</span>
+      </div>
+    </section>
+
 
     <table class=" w-full text-sm border-b border-dashed">
       <tbody class="divide-y divide-dotted">

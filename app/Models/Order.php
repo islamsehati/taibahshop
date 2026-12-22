@@ -15,6 +15,7 @@ class Order extends Model
         'code',
         'status',
         'type',
+        'delivery_to',
         'notes',
         'payment_method',
         'sub_total',

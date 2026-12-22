@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Cog,
   ChevronRight,
+  Truck,
 } from 'lucide-vue-next';
 import { ref, type Component } from 'vue';
 
@@ -41,6 +42,7 @@ const sidebarNavItems: NavItem[] = [
   {title: 'Appearance',href: editAppearance(),icon: Palette, count: 0},
   {title: 'Password',href: editPassword(),icon: Lock, count: 0},
   {title: 'Two-Factor Auth',href: show(),icon: ShieldCheck, count: 0},
+  {title: 'Ongkos Kirim',href: '/settings/ongkos-kirim',icon: Truck, count: 0},
 ]
 
 

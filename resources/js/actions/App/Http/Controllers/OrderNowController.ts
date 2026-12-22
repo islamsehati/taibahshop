@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\OrderNowController::index
-* @see app/Http/Controllers/OrderNowController.php:16
+* @see app/Http/Controllers/OrderNowController.php:17
 * @route '/@{branch}'
 */
 export const index = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\OrderNowController::index
-* @see app/Http/Controllers/OrderNowController.php:16
+* @see app/Http/Controllers/OrderNowController.php:17
 * @route '/@{branch}'
 */
 index.url = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ index.url = (args: { branch: string | { slug: string } } | [branch: string | { s
 
 /**
 * @see \App\Http\Controllers\OrderNowController::index
-* @see app/Http/Controllers/OrderNowController.php:16
+* @see app/Http/Controllers/OrderNowController.php:17
 * @route '/@{branch}'
 */
 index.get = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -59,7 +59,7 @@ index.get = (args: { branch: string | { slug: string } } | [branch: string | { s
 
 /**
 * @see \App\Http\Controllers\OrderNowController::index
-* @see app/Http/Controllers/OrderNowController.php:16
+* @see app/Http/Controllers/OrderNowController.php:17
 * @route '/@{branch}'
 */
 index.head = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -69,7 +69,7 @@ index.head = (args: { branch: string | { slug: string } } | [branch: string | { 
 
 /**
 * @see \App\Http\Controllers\OrderNowController::index
-* @see app/Http/Controllers/OrderNowController.php:16
+* @see app/Http/Controllers/OrderNowController.php:17
 * @route '/@{branch}'
 */
 const indexForm = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ const indexForm = (args: { branch: string | { slug: string } } | [branch: string
 
 /**
 * @see \App\Http\Controllers\OrderNowController::index
-* @see app/Http/Controllers/OrderNowController.php:16
+* @see app/Http/Controllers/OrderNowController.php:17
 * @route '/@{branch}'
 */
 indexForm.get = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -89,7 +89,7 @@ indexForm.get = (args: { branch: string | { slug: string } } | [branch: string |
 
 /**
 * @see \App\Http\Controllers\OrderNowController::index
-* @see app/Http/Controllers/OrderNowController.php:16
+* @see app/Http/Controllers/OrderNowController.php:17
 * @route '/@{branch}'
 */
 indexForm.head = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

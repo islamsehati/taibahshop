@@ -25,6 +25,7 @@ import {
 import { EllipsisVertical, Plus, Pencil, Check, X, NotepadText, CircleDollarSign, PackageOpen, SquareChevronDown } from "lucide-vue-next";
 import { toast } from "vue-sonner";
 
+import SearchableSelect from "@/components/SearchableSelect.vue";
 import ItemFormModal from "@/components/ItemFormModal.vue";
 import DeleteItemDialog from "@/components/DeleteItemDialog.vue";
 import PaymentFormModal from "@/components/PaymentFormModal.vue";
@@ -54,10 +55,12 @@ const props = withDefaults(
   defineProps<{
     order?: Record<string, any>;
     products?: Array<any>;
+    ongkosKirim?: Array<any>;
   }>(),
   {
     order: () => ({}),
     products: () => [],
+    ongkosKirim: () => [],
   }
 );
 
@@ -275,6 +278,7 @@ const editingOrder = ref({
   date: false,
   status: false,
   type: false,
+  delivery_to: false,
   notes: false,
 });
 
@@ -282,20 +286,51 @@ const orderValues = ref({
   date: props.order.date,
   status: props.order.status,
   type: props.order.type,
+  delivery_to: props.order.delivery_to ?? '',
+  ongkirId: null as any,
   notes: props.order.notes,
 });
 
-const startEditOrder = (field) => (editingOrder.value[field] = true);
+const startEditOrder = (field) => {
+  if (field === 'delivery_to') {
+    const found = props.ongkosKirim.find((o) => o.label === orderValues.value.delivery_to);
+    orderValues.value.ongkirId = found ? found.id : null;
+  }
+  editingOrder.value[field] = true;
+};
+
+const onSelectOngkir = (id) => {
+  orderValues.value.ongkirId = id;
+
+  if (id === null || id === undefined || id === '') {
+    orderValues.value.delivery_to = '';
+    return;
+  }
+
+  const found = props.ongkosKirim.find((o) => String(o.id) === String(id));
+  if (!found) return;
+
+  orderValues.value.delivery_to = found.label ?? `${found.city_name}-${found.district_name}-${found.village_name}`;
+  values.value.charge = Number(found.cost ?? 0);
+};
 
 const saveInfoEdited = () => {
-  editingOrder.value = { date: false, status: false, type: false, notes: false };
+  const wasEditingDelivery = editingOrder.value.delivery_to;
+  editingOrder.value = { date: false, status: false, type: false, delivery_to: false, notes: false };
 
-  router.put(`/penjualan/${props.order.id}/editinfo`, {
+  const payload: Record<string, any> = {
     date: orderValues.value.date,
     status: orderValues.value.status,
     type: orderValues.value.type,
+    delivery_to: orderValues.value.delivery_to,
     notes: orderValues.value.notes,
-  },{
+  };
+
+  if (wasEditingDelivery) {
+    payload.charge = values.value.charge;
+  }
+
+  router.put(`/penjualan/${props.order.id}/editinfo`, payload, {
     preserveScroll: true,
   });
 };
@@ -480,6 +515,40 @@ const saveInfoEdited = () => {
 
                     <!-- PENCIL -->
                     <button v-if="!editingOrder.type" @click="startEditOrder('type')">
+                      <Pencil class="w-4 h-4 text-muted-foreground" />
+                    </button>
+                  </div>
+                </div>
+
+                <div v-if="order.delivery_to || order.type === 'delivery' || order.type === 'delivery_m' || editingOrder.delivery_to" class="flex">
+                  <div class="flex justify-between">
+                    <span class="font-medium w-20">Kirim ke</span>
+                    <span class="mx-2">:</span>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <!-- INPUT MODE (DROPDOWN) -->
+                    <template v-if="editingOrder.delivery_to">
+                      <div class="w-64">
+                        <SearchableSelect
+                          :model-value="orderValues.ongkirId"
+                          :items="props.ongkosKirim"
+                          label="Kirim ke"
+                          value-key="id"
+                          :label-formatter="item => item.label"
+                          @update:model-value="onSelectOngkir"
+                        />
+                      </div>
+                      <button @click="saveInfoEdited('delivery_to')">
+                        <Check class="w-4 h-4 text-green-600" />
+                      </button>
+                    </template>
+
+                    <!-- VIEW MODE -->
+                    <span v-else>{{ order.delivery_to || '-' }}</span>
+
+                    <!-- PENCIL -->
+                    <button v-if="!editingOrder.delivery_to" @click="startEditOrder('delivery_to')">
                       <Pencil class="w-4 h-4 text-muted-foreground" />
                     </button>
                   </div>
@@ -725,7 +794,7 @@ const saveInfoEdited = () => {
                     </button>
                   </template>
 
-                  <span v-else>Rp {{ formatID(order.charge) }}</span>
+                  <span v-else>Rp {{ formatID(editingOrder.delivery_to ? values.charge : order.charge) }}</span>
                 </div>
               </div>
               <div class="flex justify-between">

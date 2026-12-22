@@ -8,6 +8,7 @@ use Inertia\Inertia;
 use App\Models\Category;
 use App\Models\Brand;
 use App\Models\Product;
+use App\Models\OngkosKirim;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -91,6 +92,8 @@ class OrderNowController extends Controller
             )->select('id', 'name')->get(),
             'stores'       => Branch::with('partner')->where('is_active', true)->get(),
             'currentStore' => $branch,
+            'ongkosKirim'  => OngkosKirim::orderBy('id')
+                ->get(['id', 'village_name', 'district_name', 'city_name', 'cost']),
         ]);
     }
 }

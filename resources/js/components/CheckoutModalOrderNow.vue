@@ -83,10 +83,22 @@
           </div>
         </div>        
 
+        <!-- Kirim ke (khusus Delivery) -->
+        <div v-if="orderType === 'delivery'">
+          <label class="block text-sm mb-1">Kirim ke</label>
+          <SearchableSelect
+            v-model="kirimKeId"
+            :items="props.ongkosKirim"
+            label="Kirim ke"
+            value-key="id"
+            :label-formatter="item => item.label"
+          />
+        </div>
+
         <!-- Catatan -->
         <div>
           <label class="block text-sm mb-1">Catatan</label>
-          <Textarea v-model="notes" rows="2" />
+          <Textarea v-model="notes" rows="2" :placeholder="notesPlaceholder" />
         </div>
 
         <div>
@@ -132,8 +144,16 @@
         <!-- Ringkasan -->
         <div class="border-t pt-4 mt-4 space-y-1 text-sm">
           <div class="flex justify-between font-bold">
-            <div>Total</div>
+            <div>Sub total</div>
             <div>Rp {{ formatCurrency(subTotal) }}</div>
+          </div>
+          <div v-if="orderType === 'delivery'" class="flex justify-between">
+            <div>Ongkos Kirim</div>
+            <div>Rp {{ formatCurrency(ongkir) }}</div>
+          </div>
+          <div class="flex justify-between font-bold">
+            <div>Total</div>
+            <div>Rp {{ formatCurrency(grandTotal) }}</div>
           </div>
         </div>
 
@@ -167,6 +187,7 @@ import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
+import SearchableSelect from '@/components/SearchableSelect.vue';
 import { Banknote, QrCode, Soup, ShoppingBag, Truck, SendHorizonalIcon, Wallet, Landmark } from "lucide-vue-next";
 
 dayjs.extend(utc)
@@ -177,6 +198,7 @@ const props = defineProps({
   items: Array,
   activeStore: Object,
   userName: String,
+  ongkosKirim: { type: Array, default: () => [] },
 });
 const emit = defineEmits(["update:open", "done", "update:items"]);
 
@@ -236,6 +258,16 @@ const paymentMethod = ref(localStorage.getItem("ordernow_last_payment") || "cash
 const date = ref("");
 const orderType = ref(localStorage.getItem("ordernow_last_order_type") || null);
 
+// Kirim ke + ongkos kirim (khusus Delivery). Ongkir selalu mengikuti desa terpilih.
+const savedKirimKe = localStorage.getItem("ordernow_last_kirim_ke");
+const kirimKeId = ref(savedKirimKe && savedKirimKe !== "null" ? Number(savedKirimKe) || savedKirimKe : null);
+const ongkir = ref(0);
+
+watch(kirimKeId, (v) => {
+  const found = (props.ongkosKirim || []).find((o) => String(o.id) === String(v));
+  ongkir.value = found ? safeNumber(found.cost) : 0;
+}, { immediate: true });
+
 //
 // Computed
 //
@@ -243,6 +275,17 @@ const subTotal = computed(() => {
   const items = Array.isArray(props.items) ? props.items : [];
   return items.reduce((s, i) => s + safeNumber(i.subtotal), 0);
 });
+
+const deliveryCharge = computed(() => (orderType.value === "delivery" ? safeNumber(ongkir.value) : 0));
+const grandTotal = computed(() => subTotal.value + deliveryCharge.value);
+const notesPlaceholder = computed(() =>
+  orderType.value === "delivery"
+    ? "Tambahkan catatan atau detail alamat untuk penjual..."
+    : "Tambahkan catatan untuk penjual..."
+);
+const selectedKirimKe = computed(() =>
+  (props.ongkosKirim || []).find((o) => String(o.id) === String(kirimKeId.value)) || null
+);
 
 //
 // Watchers (immediate: true untuk langsung sync ke localStorage, tapi tidak trigger submit)
@@ -273,6 +316,14 @@ watch(orderType, (v) => {
     localStorage.setItem("ordernow_last_order_type", v);
   } else {
     localStorage.removeItem("ordernow_last_order_type");
+  }
+}, { immediate: true });
+
+watch(kirimKeId, (v) => {
+  if (v === null || v === undefined || v === "") {
+    localStorage.removeItem("ordernow_last_kirim_ke");
+  } else {
+    localStorage.setItem("ordernow_last_kirim_ke", String(v));
   }
 }, { immediate: true });
 
@@ -312,6 +363,13 @@ async function submitCheckout() {
     return;
   }
 
+  if (orderType.value === "delivery" && !selectedKirimKe.value) {
+    toast.error("Tujuan pengiriman wajib dipilih", {
+      description: "Pilih desa tujuan pada kolom Kirim ke.",
+    });
+    return;
+  }
+
 
   // Validasi dasar
   if (!Array.isArray(props.items) || !props.items.length) {
@@ -342,19 +400,27 @@ async function submitCheckout() {
     ? `${customerBase} - atas nama ${customer}`
     : customerBase
 
+  // Info pengiriman (khusus Delivery)
+  const isDelivery = orderType.value === "delivery";
+  const pengirimanLines = isDelivery
+    ? "Kirim ke : " + (selectedKirimKe.value?.label || "") + "\n" +
+      "Ongkir : Rp " + formatCurrency(deliveryCharge.value) + "\n"
+    : "";
+
   // Template Pesan WhatsApp
   const message =
   "ORDER NOW \n\n" +
   "Customer : " + pesanAtasNama + "\n" +
   "Pesan untuk : " + dateFormatted + "\n" +
   "Jenis Pesanan : " + orderType.value.replace("_", " ").toUpperCase() + "\n" +
+  pengirimanLines +
   "Pembayaran : " + paymentMethod.value.toUpperCase() + "\n" +
   "Catatan : " + (notes.value || "-") + "\n\n" +
   "=========================\n\n" +
   "DAFTAR PESANAN :\n\n" +
   itemLines + "\n\n" +
   "=========================\n\n" +
-  "Total : Rp " + formatCurrency(subTotal.value) + "\n\n" +
+  "Total : Rp " + formatCurrency(grandTotal.value) + "\n\n" +
   "_lanjutkan pesan ini jangan diedit_" ;
 
   // Encode
@@ -385,6 +451,7 @@ async function submitCheckout() {
   // date.value = dayjs().tz(appTimezone).format("YYYY-MM-DDTHH:mm");
   date.value = "";
   orderType.value = null;
+  kirimKeId.value = null;
 
   // beri tahu parent untuk reset cart (v-model:items akan meng-handle)
     emit("done");
@@ -398,6 +465,7 @@ async function submitCheckout() {
     "ordernow_last_date",
     "ordernow_last_order_type",
     "ordernow_last_subtotal",
+    "ordernow_last_kirim_ke",
     "ordernow_last_checkout",
   ].forEach((k) => localStorage.removeItem(k));
 

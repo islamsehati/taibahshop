@@ -307,6 +307,7 @@
       v-model:items="activeCartItems"
       :activeStore="currentStore"
       :userName="userName"
+      :ongkosKirim="props.ongkosKirim"
       @done="clearActiveStoreCart"
     />
 
@@ -343,6 +344,7 @@ const props = defineProps({
   brands: Array,
   stores: Array,
   currentStore: Object,
+  ongkosKirim: { type: Array, default: () => [] },
 });
 
 const isStoreClosed = computed(() => {

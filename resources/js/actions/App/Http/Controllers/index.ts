@@ -11,6 +11,7 @@ import PenjualanController from './PenjualanController'
 import PembelianController from './PembelianController'
 import PenyesuaianStokController from './PenyesuaianStokController'
 import POSController from './POSController'
+import Admin from './Admin'
 import StokController from './StokController'
 import ReturController from './ReturController'
 import PembayaranController from './PembayaranController'
@@ -18,7 +19,6 @@ import JournalController from './JournalController'
 import ProfitLossController from './ProfitLossController'
 import BalanceController from './BalanceController'
 import CabangController from './CabangController'
-import Admin from './Admin'
 import Settings from './Settings'
 import Auth from './Auth'
 
@@ -36,6 +36,7 @@ const Controllers = {
     PembelianController: Object.assign(PembelianController, PembelianController),
     PenyesuaianStokController: Object.assign(PenyesuaianStokController, PenyesuaianStokController),
     POSController: Object.assign(POSController, POSController),
+    Admin: Object.assign(Admin, Admin),
     StokController: Object.assign(StokController, StokController),
     ReturController: Object.assign(ReturController, ReturController),
     PembayaranController: Object.assign(PembayaranController, PembayaranController),
@@ -43,7 +44,6 @@ const Controllers = {
     ProfitLossController: Object.assign(ProfitLossController, ProfitLossController),
     BalanceController: Object.assign(BalanceController, BalanceController),
     CabangController: Object.assign(CabangController, CabangController),
-    Admin: Object.assign(Admin, Admin),
     Settings: Object.assign(Settings, Settings),
     Auth: Object.assign(Auth, Auth),
 }

@@ -200,6 +200,7 @@ function runOrderImport() {
   const text = orderText.value.trim();
   if (!text) return;
   emit("import-order", text);
+  orderText.value = "";
 }
 
 </script>

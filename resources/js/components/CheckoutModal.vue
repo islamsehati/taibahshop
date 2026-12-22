@@ -74,6 +74,18 @@
           </div>
         </div>
 
+        <!-- Kirim ke (khusus Delivery) -->
+        <div v-if="orderType === 'delivery'">
+          <label class="block text-sm mb-1">Kirim ke</label>
+          <SearchableSelect
+            v-model="kirimKeId"
+            :items="props.ongkosKirim"
+            label="Kirim ke"
+            value-key="id"
+            :label-formatter="item => item.label"
+          />
+        </div>
+
         <!-- Catatan -->
         <div>
           <label class="block text-sm mb-1">Catatan</label>
@@ -213,7 +225,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, nextTick } from "vue";
 import { router } from "@inertiajs/vue3";
 import { toast } from "vue-sonner";
 import dayjs from "dayjs";
@@ -237,6 +249,9 @@ const props = defineProps({
   date: String,
   orderType: String,
   userAlias: String,
+  cartKey: { type: String, default: "" },
+  ongkosKirim: { type: Array, default: () => [] },
+  ongkirId: { type: [Number, String], default: null },
 });
 
 const emit = defineEmits([
@@ -248,52 +263,130 @@ const emit = defineEmits([
   "update:date",
   "update:orderType",
   "update:userAlias",
+  "update:ongkirId",
 ]);
 
-// --- State (gabungkan props → localStorage → default) ---
-function readLS(key, fallback = "") {
-  const val = localStorage.getItem(key);
-  return val !== null ? val : fallback;
+// --- State (gabungkan props → localStorage per cart → default) ---
+const CHECKOUT_LS_KEY = "pos_checkout_v1";
+
+function readCheckoutStore() {
+  try {
+    return JSON.parse(localStorage.getItem(CHECKOUT_LS_KEY) || "{}") || {};
+  } catch (e) {
+    return {};
+  }
 }
 
-const customerID = ref(props.customerID ?? Number(readLS("pos_last_customer", 0)));
-const userAlias = ref(readLS("pos_last_user_alias", ""));
-const discount = ref(Number(readLS("pos_last_discount", 0)));
-const charge = ref(Number(readLS("pos_last_charge", 0)));
-const tax = ref(Number(readLS("pos_last_tax", 0)));
-const paidAmount = ref(Number(readLS("pos_last_paid", 0)));
-const voucherCode = ref("");
-const voucher = ref(null);
+function defaultCheckoutData() {
+  return {
+    customerID: 0,
+    userAlias: "",
+    discount: 0,
+    charge: 0,
+    tax: 0,
+    paidAmount: 0,
+    voucherCode: "",
+    voucher: null,
+    notes: "",
+    paymentMethod: "cash",
+    orderType: null,
+    date: null,
+    ongkirId: null,
+  };
+}
+
+function loadCheckoutData(key) {
+  const store = readCheckoutStore();
+  return { ...defaultCheckoutData(), ...(store[key] || {}) };
+}
+
+function safeNumber(v) { const n = Number(v); return isNaN(n) || n < 0 ? 0 : n; }
+
+const initial = loadCheckoutData(props.cartKey);
+
+const customerID = ref(props.customerID > 0 ? props.customerID : safeNumber(initial.customerID));
+const userAlias = ref(initial.userAlias || props.userAlias || "");
+const discount = ref(safeNumber(initial.discount));
+const charge = ref(safeNumber(initial.charge));
+const tax = ref(safeNumber(initial.tax));
+const paidAmount = ref(safeNumber(initial.paidAmount));
+const voucherCode = ref(initial.voucherCode || "");
+const voucher = ref(initial.voucher || null);
 const voucherError = ref("");
 const voucherLoading = ref(false);
-const notes = ref(props.notes?.trim() || "");
-const paymentMethod = ref(props.paymentMethod?.trim() || "cash");
-const orderType = ref(props.orderType?.trim() || null);
-const date = ref(null);
+const notes = ref(initial.notes || props.notes?.trim() || "");
+const paymentMethod = ref(initial.paymentMethod || props.paymentMethod?.trim() || "cash");
+const orderType = ref(initial.orderType || props.orderType?.trim() || null);
+const date = ref(initial.date || null);
+const kirimKeId = ref(props.ongkirId ?? initial.ongkirId ?? null);
+
+// Saat wilayah dipilih, isi nominal ongkir (charge) otomatis; tetap bisa diedit manual.
+let suppressOngkirAutoCharge = false;
+watch(kirimKeId, (v) => {
+  if (suppressOngkirAutoCharge) return;
+  const found = (props.ongkosKirim || []).find((o) => String(o.id) === String(v));
+  if (found) {
+    charge.value = safeNumber(found.cost);
+  }
+});
+
+// Sinkron ke parent (v-model:ongkirId), dipakai saat import order WhatsApp.
+watch(() => props.ongkirId, (v) => {
+  if (v === undefined) return;
+  const next = v === null || v === "" ? null : v;
+  if (String(next) !== String(kirimKeId.value)) {
+    kirimKeId.value = next;
+  }
+});
+watch(kirimKeId, (v) => {
+  const next = v === null || v === "" ? null : v;
+  if (String(next ?? "") !== String(props.ongkirId ?? "")) {
+    emit("update:ongkirId", next);
+  }
+});
+
+// Simpan data modal checkout ke localStorage, per cart (branch_group)
+function saveCheckoutData() {
+  if (!props.cartKey) return;
+  try {
+    const store = readCheckoutStore();
+    store[props.cartKey] = {
+      customerID: safeNumber(customerID.value),
+      userAlias: userAlias.value || "",
+      discount: safeNumber(discount.value),
+      charge: safeNumber(charge.value),
+      tax: safeNumber(tax.value),
+      paidAmount: safeNumber(paidAmount.value),
+      voucherCode: voucherCode.value || "",
+      voucher: voucher.value || null,
+      notes: notes.value ?? "",
+      paymentMethod: paymentMethod.value || "cash",
+      orderType: typeof orderType.value === "string" && orderType.value.length ? orderType.value : null,
+      date: date.value || null,
+      ongkirId: kirimKeId.value ?? null,
+    };
+    localStorage.setItem(CHECKOUT_LS_KEY, JSON.stringify(store));
+  } catch (e) {
+    console.error("Gagal menyimpan data checkout:", e);
+  }
+}
 
 // --- Watch props → refs (sinkron dari parent / processOrderText) ---
 watch(() => props.notes, v => { if (v !== undefined) notes.value = v; });
 watch(() => props.paymentMethod, v => { if (v !== undefined) paymentMethod.value = v; });
 watch(() => props.orderType, v => { if (v !== undefined) orderType.value = v; });
-watch(
-  () => props.date,
-  (v) => {
-    if (v !== undefined && v !== null) {
-      date.value = v;
-    }
-  },
-  { immediate: true }
-);
+watch(() => props.date, (v) => {
+  if (v !== undefined && v !== null) {
+    date.value = v;
+  }
+});
 
 // --- Watch refs → emit & localStorage ---
-function safeNumber(v) { const n = Number(v); return isNaN(n) || n < 0 ? 0 : n; }
-
-watch(customerID, v => localStorage.setItem("pos_last_customer", safeNumber(v)), { immediate: true });
-watch(userAlias, v => localStorage.setItem("pos_last_user_alias", v || ""), { immediate: true });
-watch(discount, v => localStorage.setItem("pos_last_discount", safeNumber(v)), { immediate: true });
-watch(charge, v => localStorage.setItem("pos_last_charge", safeNumber(v)), { immediate: true });
-watch(tax, v => localStorage.setItem("pos_last_tax", safeNumber(v)), { immediate: true });
-watch(paidAmount, v => localStorage.setItem("pos_last_paid", safeNumber(v)), { immediate: true });
+watch(
+  [customerID, userAlias, discount, charge, tax, paidAmount, voucherCode, voucher, notes, paymentMethod, orderType, date, kirimKeId],
+  () => saveCheckoutData(),
+  { deep: true }
+);
 
 watch(userAlias, v => {
   const val = v || "";
@@ -303,30 +396,20 @@ watch(userAlias, v => {
   }
 });
 
-watch(
-  () => props.userAlias,
-  v => {
-    if (typeof v === "string") {
-      userAlias.value = v;
-    }
-  },
-  { immediate: true }
-);
+watch(() => props.userAlias, v => {
+  if (typeof v === "string") {
+    userAlias.value = v;
+  }
+});
 
-watch(
-  () => props.customerID,
-  v => {
-    if (typeof v === "number" && v > 0) {
-      customerID.value = v;
-    }
-  },
-  { immediate: true }
-);
+watch(() => props.customerID, v => {
+  if (typeof v === "number" && v > 0) {
+    customerID.value = v;
+  }
+});
 
 watch(notes, (v) => {
   const val = v ?? "";
-
-  localStorage.setItem("pos_last_notes", val);
 
   if (val !== props.notes) {
     emit("update:notes", val);
@@ -336,8 +419,6 @@ watch(notes, (v) => {
 watch(paymentMethod, (v) => {
   const val = v || "cash";
 
-  localStorage.setItem("pos_last_payment", val);
-
   if (val !== props.paymentMethod) {
     emit("update:paymentMethod", val);
   }
@@ -345,12 +426,6 @@ watch(paymentMethod, (v) => {
 
 watch(orderType, (v) => {
   const val = typeof v === "string" && v.length ? v : null;
-
-  if (val) {
-    localStorage.setItem("pos_last_order_type", val);
-  } else {
-    localStorage.removeItem("pos_last_order_type");
-  }
 
   const propVal =
     typeof props.orderType === "string" && props.orderType.length
@@ -363,21 +438,39 @@ watch(orderType, (v) => {
 });
 
 watch(date, (v) => {
-  if (!v) return;
-
-  localStorage.setItem("pos_last_date", v);
-
   if (v !== props.date) {
     emit("update:date", v);
   }
 });
 
 watch(customerID, v => {
-  localStorage.setItem("pos_last_customer", safeNumber(v));
-
   if (v !== props.customerID) {
     emit("update:customerID", v);
   }
+});
+
+// Muat data checkout saat pindah cart (group / branch berubah)
+watch(() => props.cartKey, async (key) => {
+  const data = loadCheckoutData(key);
+
+  customerID.value = safeNumber(data.customerID);
+  userAlias.value = data.userAlias || "";
+  discount.value = safeNumber(data.discount);
+  charge.value = safeNumber(data.charge);
+  tax.value = safeNumber(data.tax);
+  paidAmount.value = safeNumber(data.paidAmount);
+  voucherCode.value = data.voucherCode || "";
+  voucher.value = data.voucher || null;
+  voucherError.value = "";
+  notes.value = data.notes || "";
+  paymentMethod.value = data.paymentMethod || "cash";
+  orderType.value = data.orderType || null;
+  date.value = data.date || null;
+
+  suppressOngkirAutoCharge = true;
+  kirimKeId.value = data.ongkirId ?? null;
+  await nextTick();
+  suppressOngkirAutoCharge = false;
 });
 
 
@@ -413,6 +506,12 @@ function onDiscountInput(e) { const raw = extractNumber(e.target.value); discoun
 function onChargeInput(e) { const raw = extractNumber(e.target.value); charge.value = raw; e.target.value = formatCurrency(raw); }
 function onTaxInput(e) { const raw = extractNumber(e.target.value); tax.value = raw; e.target.value = formatCurrency(raw); }
 function onPaidInput(e) { const raw = extractNumber(e.target.value); paidAmount.value = raw; e.target.value = formatCurrency(raw); }
+
+const deliveryTo = computed(() => {
+  if (orderType.value !== "delivery") return null;
+  const found = (props.ongkosKirim || []).find((o) => String(o.id) === String(kirimKeId.value));
+  return found?.label ?? null;
+});
 
 const selectedCustomer = computed(() => props.users?.find(u => u.id === customerID.value) || null);
 const isGeneralCustomer = computed(() => {
@@ -480,6 +579,7 @@ async function submitCheckout() {
     user_alias: userAlias.value.trim() || null,
     date: date.value,
     type: orderType.value,
+    delivery_to: deliveryTo.value,
     notes: notes.value || null,
     payment_method: paymentMethod.value || "cash",
     sub_total: subTotal.value,
@@ -515,23 +615,26 @@ async function submitCheckout() {
       emit("done", data);
       emit("update:open", false);
 
-      // bersihkan LS
-      [
-        "pos_cart_v1","pos_last_checkout","pos_last_customer","pos_last_user_alias",
-        "pos_last_notes","pos_last_discount","pos_last_charge","pos_last_tax",
-        "pos_last_payment","pos_last_paid","pos_last_subtotal","pos_last_gtotal","pos_last_changeamount"
-      ].forEach(k => localStorage.removeItem(k));
+      // bersihkan backup checkout saja (cart grup lain tetap aman)
+      localStorage.removeItem("pos_last_checkout");
 
       // reset refs
       customerID.value = 0;
       userAlias.value = "";
       notes.value = "";
       date.value = dayjs().tz(appTimezone).format("YYYY-MM-DDTHH:mm");
+      kirimKeId.value = null;
       discount.value = 0;
       charge.value = 0;
       tax.value = 0;
       paidAmount.value = 0;
       removeVoucher();
+
+      // hapus data checkout untuk cart aktif saja dari localStorage
+      await nextTick();
+      const storeAfterReset = readCheckoutStore();
+      delete storeAfterReset[props.cartKey];
+      localStorage.setItem(CHECKOUT_LS_KEY, JSON.stringify(storeAfterReset));
 
       toast.success(
         `Berhasil 🎉 (Antrian: #${data.order_antrian})`,

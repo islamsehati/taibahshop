@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AccountBalance;
 use Illuminate\Http\Request;
 use App\Models\Order;
+use App\Models\OngkosKirim;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
@@ -375,9 +376,13 @@ public function destroy(Order $order)
                 ->orderBy('date', 'asc'),
         ]);
         $products = Product::select('id','name','price','stock')->whereBranchId(Auth::user()->branch_id)->orderBy('name')->get();
+        $ongkosKirim = OngkosKirim::orderBy('id')
+            ->get(['id', 'village_name', 'district_name', 'city_name', 'cost']);
+
         return Inertia::render('Penjualan/Show', [
             'order' => $order,
             'products' => $products,
+            'ongkosKirim' => $ongkosKirim,
         ]);
     }
 
@@ -391,6 +396,8 @@ public function destroy(Order $order)
             'date'   => 'required|date',
             'status' => 'required|in:new,processing,shipped,delivered,canceled',
             'type' => 'required|in:dine_in,self_pickup,delivery,dine_in_m,self_pickup_m,delivery_m',
+            'delivery_to' => 'nullable|string|max:255',
+            'charge' => 'nullable|numeric|min:0',
         ]);
 
         $totalPayment = $order->payments()->sum('nominal_plus');
@@ -402,16 +409,30 @@ public function destroy(Order $order)
         $wasCanceled = $order->status === 'canceled';
         $isCanceled  = $request->status === 'canceled';
         $releasedCode = null;
+        $chargeChanged = $request->has('delivery_to') && $request->filled('charge');
 
-        DB::transaction(function () use ($order, $request, $wasCanceled, $isCanceled, &$releasedCode) {
+        DB::transaction(function () use ($order, $request, $wasCanceled, $isCanceled, $chargeChanged, &$releasedCode) {
 
-            $order->update([
+            $update = [
                 'date'   => $request->date,
                 'status' => $request->status,
                 'type' => $request->type,
                 'notes' => $request->notes ?? '',
                 'updated_by' => Auth::id(),
-            ]);
+            ];
+
+            // Jangan hapus tujuan pengiriman saat permintaan tidak mengirim field ini
+            // (mis. update status dari halaman daftar penjualan).
+            if ($request->has('delivery_to')) {
+                $update['delivery_to'] = $request->filled('delivery_to') ? $request->delivery_to : null;
+            }
+
+            // Ongkir mengikuti desa tujuan yang dipilih.
+            if ($chargeChanged) {
+                $update['charge'] = $request->charge;
+            }
+
+            $order->update($update);
 
             $order->items()->update([
                 'date'   => $order->date,
@@ -419,12 +440,18 @@ public function destroy(Order $order)
                 'updated_by' => Auth::id(),
             ]);
 
+            $needRecalc = $chargeChanged;
+
             // 🎟️ Order dibatalkan: lepas voucher supaya kuota dan diskon tidak tertinggal.
             if (! $wasCanceled && $isCanceled && $order->voucher_id) {
                 $releasedCode = $order->voucher_code;
 
                 $this->releaseVoucher($order);
                 $order->update(['updated_by' => Auth::id()]);
+                $needRecalc = true;
+            }
+
+            if ($needRecalc) {
                 $this->recalculate($order);
             }
         });

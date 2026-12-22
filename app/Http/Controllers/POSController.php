@@ -8,6 +8,7 @@ use Inertia\Inertia;
 use App\Models\Category;
 use App\Models\Brand;
 use App\Models\Order;
+use App\Models\OngkosKirim;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
@@ -88,6 +89,10 @@ class POSController extends Controller
             'allProductForText' => Product::select('id', 'sku', 'barcode', 'name', 'slug', 'price')
                 ->whereBranchId(Auth::user()->branch_id)
                 ->get(),
+
+            // 🚚 Daftar wilayah ongkos kirim (Batang & Kendal)
+            'ongkosKirim' => OngkosKirim::orderBy('id')
+                ->get(['id', 'village_name', 'district_name', 'city_name', 'cost'])
         ]);
     }
 
@@ -100,6 +105,7 @@ class POSController extends Controller
             'user_alias'  => 'nullable|string|max:255',
             'date' => 'required|date',
             'type' => 'required|in:dine_in,self_pickup,delivery,dine_in_m,self_pickup_m,delivery_m',
+            'delivery_to' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
             'payment_method' => 'required|string',
             'discount' => 'required|numeric|min:0',
@@ -224,6 +230,9 @@ class POSController extends Controller
                     'branch_id' => Auth::user()->branch_id,
                     'date' => Carbon::parse($payload['date'])->toDateTimeString(),
                     'type' => $payload['type'],
+                    'delivery_to' => in_array($payload['type'], ['delivery', 'delivery_m'], true)
+                        ? ($payload['delivery_to'] ?? null)
+                        : null,
                 ]);
 
                 // tambah hitungan pemakaian voucher + catat riwayat

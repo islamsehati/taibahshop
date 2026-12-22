@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\PartnerAdminController;
 use App\Http\Controllers\Admin\BranchAdminController;
 use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\Admin\VoucherAdminController;
+use App\Http\Controllers\Admin\OngkosKirimController;
 use App\Http\Controllers\QuestionerController;
 
 use App\Http\Controllers\CabangController;
@@ -131,6 +132,12 @@ Route::group(['middleware' => ['auth', 'verified', 'is_active', 'profile.complet
         Route::get('pos', [POSController::class, 'index'])->name('pos.index');
         Route::post('pos/checkout', [POSController::class, 'checkout'])->name('pos.checkout');
         Route::post('pos/voucher', [POSController::class, 'checkVoucher'])->name('pos.voucher');
+
+        //// ONGKOS KIRIM (settings adminpanel) ////
+        Route::get('settings/ongkos-kirim', [OngkosKirimController::class, 'index'])->name('ongkos-kirim.index');
+        Route::post('settings/ongkos-kirim', [OngkosKirimController::class, 'store'])->name('ongkos-kirim.store');
+        Route::put('settings/ongkos-kirim/{ongkosKirim}', [OngkosKirimController::class, 'update'])->name('ongkos-kirim.update');
+        Route::delete('settings/ongkos-kirim/{ongkosKirim}', [OngkosKirimController::class, 'destroy'])->name('ongkos-kirim.destroy');
 
         Route::get('stok', [StokController::class, 'index'])->name('stok.index');
         Route::get('retur', [ReturController::class, 'index'])->name('retur.index');

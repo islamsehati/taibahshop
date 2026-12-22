@@ -338,8 +338,11 @@
       v-model:date="checkoutDate"
       v-model:orderType="checkoutOrderType"
       v-model:userAlias="checkoutUserAlias"
+      v-model:ongkirId="checkoutOngkirId"
+      :cart-key="activeCartKey"
       :items="cartItems"
       :users="users"
+      :ongkos-kirim="props.ongkosKirim"
       @done="onCheckoutDone"
     />
   </div>
@@ -374,6 +377,7 @@ const props = defineProps({
   users: Array,
   categories: Array,
   brands: Array,
+  ongkosKirim: { type: Array, default: () => [] },
 });
 
 
@@ -526,12 +530,16 @@ const checkoutPaymentMethod = ref("cash");
 const checkoutDate = ref("");
 const checkoutOrderType = ref("");
 const checkoutUserAlias = ref("");
+const checkoutOngkirId = ref(null);
 
 const groups = ["A","B","C","D","E","F","G"];
 const activeGroup = ref(localStorage.getItem("pos_cart_activeGroup") || "A");
 
 // Fungsi pembantu untuk membuat key unik (misal: "1_A", "1_B")
 const getActiveKey = (groupName) => `${branchId.value}_${groupName}`;
+
+// Key cart aktif (dipakai juga oleh CheckoutModal untuk simpan data modal per cart)
+const activeCartKey = computed(() => getActiveKey(activeGroup.value));
 
 // Ambil semua cart dari localStorage
 let rawCart = JSON.parse(localStorage.getItem(cartKey) || "{}");
@@ -769,6 +777,13 @@ function extractCustomerInfo(text) {
 // Ambil notes
 function extractNotes(text) {
   const match = text.match(/CATATAN\s*:(.*?)(?=====+)/si);
+  const val = match ? match[1].trim() : "";
+  return val === "-" ? "" : val;
+}
+
+// Ambil tujuan pengiriman (OrderNow Delivery): "Kirim ke : Kendal-Weleri-Nawangsari"
+function extractKirimKe(text) {
+  const match = text.match(/KIRIM\s*KE\s*:\s*([^\n]+)/i);
   return match ? match[1].trim() : "";
 }
 
@@ -839,6 +854,7 @@ function normalizePaymentMethod(method) {
 
   if (clean.includes("cash")) return "cash";
   if (clean.includes("transfer")) return "transfer";
+  if (clean.includes("bank")) return "bank";
   if (clean.includes("ewallet")) return "ewallet";
   if (clean.includes("qris")) return "qris";
 
@@ -968,6 +984,18 @@ function onImportOrder(orderText) {
   checkoutNotes.value = extractNotes(orderText) || "";
   checkoutPaymentMethod.value = extractPayment(orderText) || "cash";
   checkoutOrderType.value = extractOrderType(orderText) ?? null;
+
+  // ===== KIRIM KE (khusus Delivery) =====
+  const kirimKe = extractKirimKe(orderText);
+  if (kirimKe && (checkoutOrderType.value === "delivery" || checkoutOrderType.value === "delivery_m")) {
+    const normalized = kirimKe.trim().toLowerCase();
+    const match = (props.ongkosKirim || []).find(
+      (o) => String(o.label || "").trim().toLowerCase() === normalized
+    );
+    checkoutOngkirId.value = match ? match.id : null;
+  } else {
+    checkoutOngkirId.value = null;
+  }
 
   // ===== CUSTOMER AUTO SELECT =====
   const customerInfo = extractCustomerInfo(orderText);
