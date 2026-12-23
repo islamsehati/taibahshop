@@ -346,7 +346,7 @@
       :activeStore="currentStore"
       :userName="userName"
       :ongkosKirim="props.ongkosKirim"
-      @done="clearActiveStoreCart"
+      @done="handleOrderDone"
     />
 
     <!-- Store Modal -->
@@ -728,6 +728,11 @@ watch(
 
 function openCheckout() {
   checkoutOpen.value = true;
+}
+
+function handleOrderDone() {
+  clearActiveStoreCart();
+  cartOpen.value = false;
 }
 
 /* =========================
