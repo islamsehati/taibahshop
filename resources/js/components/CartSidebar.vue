@@ -128,10 +128,17 @@
 
         <textarea
           v-model="orderText"
-          @keydown.enter="runOrderImport"
-          placeholder="Pilih Produk atau tempel order di sini lalu tekan Enter."
+          placeholder="Pilih Produk atau tempel order di sini."
           class="w-full h-52 border dark:border-gray-800 rounded-lg p-2 text-sm resize-none focus:ring focus:ring-blue-200"
         ></textarea>
+
+        <button
+          class="w-full mt-2 bg-blue-600 text-white rounded-md py-2 text-sm hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          :disabled="!orderText.trim()"
+          @click="runOrderImport"
+        >
+          Proses Order
+        </button>
       </div>
     </div>
 

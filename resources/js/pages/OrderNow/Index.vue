@@ -23,25 +23,58 @@
       @clear-store-cart="clearActiveStoreCart"
     />
 
-    <!-- Product list -->
-    <div ref="scrollContainer" class="overflow-auto ms-auto w-full sm:w-[calc(100vw-20rem)] lg:w-[calc(100vw-24rem)] pb-7 bg-linear-to-br from-blue-200 to-green-300 dark:from-blue-950 dark:to-green-950 from-10% to-90%">
-      <div class="flex items-center justify-between sticky top-0 mb-0.5 p-4 backdrop-blur-xl">
-        <!-- Tombol Cart (mobile) -->
-        <button
-          class="relative flex items-center gap-2 px-2 py-1.5 bg-accent rounded-lg text-sm hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-500"
-          @click="cartOpen = true"
-        >
-          <span
-            v-if="totalItems > 0"
-            class="bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full absolute -top-2 -left-2"
-          >
-            {{ totalItems }}
-          </span>
-          <ShoppingBasket class="size-5" />
-        </button>
+    <div class="flex-1 relative">
+      <div @click="() => { cartOpen = true; }" class="hidden sm:flex cursor-pointer absolute -translate-1/2 top-1/2 left-1/2 z-20 bg-blue-500 text-white px-2 py-1 rounded-lg shadow-lg hover:bg-blue-600 transition-colors duration-300">
+        Buka CART
+      </div>
+    </div>
 
-        <!-- Search Input -->
-        <div class="flex-1 mx-3 relative flex items-center">
+    <!-- Product list -->
+    <div ref="scrollContainer" class="overflow-auto ms-auto w-full sm:w-[calc(100vw-20rem)] lg:w-[calc(100vw-24rem)] pb-7 bg-linear-to-b from-white via-emerald-50 to-emerald-100 dark:from-blue-950 dark:via-green-950 dark:to-green-900" @scroll="onScroll">
+      <!-- Header -->
+      <div class="bg-linear-to-br from-sky-300 via-blue-500 to-blue-600 dark:from-blue-900 dark:via-blue-800 dark:to-green-900 rounded-b-[2rem] px-4 pt-3 pb-12">
+        <div class="flex items-start justify-between gap-2">
+          <!-- Salam & Nama Customer -->
+          <div class="min-w-0">
+            <p class="text-sm text-black/60 dark:text-white/60 italic">Assalamu'alaikum</p>
+            <h1 class="text-3xl font-bold text-black dark:text-white truncate">
+              {{ customerName }}
+            </h1>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <!-- Tombol Cart -->
+            <button
+              class="relative p-2 text-white hover:text-blue-100"
+              @click="cartOpen = true"
+              title="Keranjang"
+            >
+              <span
+                v-if="totalItems > 0"
+                class="bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full absolute top-0 right-0"
+              >
+                {{ totalItems }}
+              </span>
+              <ShoppingBasket class="size-6" />
+            </button>
+
+            <!-- Pilih Toko -->
+            <button
+              class="p-2 text-white hover:text-blue-100"
+              @click="storeOpen = true"
+              title="Pilih Toko"
+            >
+              <Store class="size-6" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Input -->
+      <div class="sticky top-3 z-30 px-3 -mt-6">
+        <div class="relative flex items-center gap-2 bg-white dark:bg-gray-800 rounded-xl shadow-md px-3 py-2.5">
+          <Search class="size-5 text-gray-500 dark:text-gray-300 shrink-0" />
+
           <input
             v-model="searchInput"
             @input="debouncedSearch"
@@ -50,14 +83,14 @@
                 // ? `Cari Produk di ${currentStore.name} ~ ${currentStore.partner.name}` // ini catatan penting, jangan hapus
                 ? `Cari di ${currentStore.name}...`
                 : 'Pilih store terlebih dahulu...'"
-            class="w-full border-accent-foreground/30 border-2 rounded-lg p-2 pr-10 text-sm focus:ring focus:ring-blue-200"
+            class="flex-1 min-w-0 bg-transparent outline-none text-base text-gray-800 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
           />
 
           <!-- Tombol Reset (X) -->
           <button
             v-if="searchInput.length > 0"
             @click="resetSearch"
-            class="absolute right-[50px] top-1/2 -translate-y-1/2 text-gray-800 dark:text-gray-100 hover:bg-gray-300 bg-gray-100 dark:bg-gray-700 rounded-full size-5 text-[10pt]"
+            class="text-gray-800 dark:text-gray-100 hover:bg-gray-300 bg-gray-100 dark:bg-gray-700 rounded-full size-5 text-[10pt] shrink-0"
             title="Reset pencarian"
           >
             ✕
@@ -65,29 +98,20 @@
 
           <!-- Tombol Filter -->
           <button
-            class="-ml-[45px] px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-sm flex items-center gap-1 scale-95"
+            class="text-gray-500 dark:text-gray-300 hover:text-blue-500 shrink-0"
             @click="filterOpen = true"
             title="Filter produk"
           >
             <SlidersHorizontal class="size-5" />
           </button>
         </div>
-
-        <!-- Pilih Toko -->
-        <div
-          class="ms-auto items-center py-1 flex justify-center text-gray-500 dark:text-gray-300 rounded-md"
-          @click="storeOpen = true"
-          title="Pilih Toko"
-        >
-          <Store class="size-5 hover:text-blue-500" />
-        </div>
       </div>
 
       <!-- Products -->
       <div
-        class="columns-2 xs:columns-3 sm:columns-3 lg:columns-4 xl:columns-5 gap-1.5 px-2"
+        class="grid grid-cols-2 xs:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 px-4 pt-4"
       >
-        <ProductTileOrderNow class="mb-1.5 break-inside-avoid"
+        <ProductTileOrderNow
           v-for="p in products.data"
           :key="p.id"
           :product="p"
@@ -155,6 +179,20 @@
       </div>
 
 
+
+      <!-- Tombol Kembali ke Atas -->
+      <div class="sticky bottom-0 z-30 flex justify-start px-4 pointer-events-none">
+        <Transition name="scroll-top">
+          <button
+            v-if="showScrollTop"
+            class="pointer-events-auto flex items-center justify-center size-12 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 active:scale-95 transition-colors"
+            @click="scrollToTopSmooth"
+            title="Kembali ke atas"
+          >
+            <ArrowUp class="size-6" />
+          </button>
+        </Transition>
+      </div>
 
     </div>
 
@@ -328,7 +366,7 @@ import ProductTileOrderNow from "@/Components/ProductTileOrderNow.vue";
 import CartSidebarOrderNow from "@/Components/CartSidebarOrderNow.vue";
 import CheckoutModalOrderNow from "@/Components/CheckoutModalOrderNow.vue";
 import StoreModal from "@/Components/StoreModal.vue";
-import { ShoppingBasket, ChevronsLeft, ChevronsRight, SlidersHorizontal, Store } from "lucide-vue-next";
+import { ShoppingBasket, ChevronsLeft, ChevronsRight, SlidersHorizontal, Store, Search, ArrowUp } from "lucide-vue-next";
 import { Toaster } from "vue-sonner";
 import "vue-sonner/style.css";
 
@@ -350,6 +388,8 @@ const props = defineProps({
 const isStoreClosed = computed(() => {
   return props.currentStore && props.currentStore.is_open === false;
 });
+
+const customerName = computed(() => props.userName || "Taibers");
 
 /* =========================
    INITIAL STORE REDIRECT
@@ -390,6 +430,13 @@ const selectedStore = ref(Number(urlParams.get("store")) || 1);
 
 const storeOpen = ref(false);
 const scrollContainer = ref(null);
+const showScrollTop = ref(false);
+
+function onScroll() {
+  const el = scrollContainer.value;
+  if (!el) return;
+  showScrollTop.value = el.scrollTop > el.clientHeight / 2;
+}
 
 /* =========================
    SCROLL PERSIST
@@ -405,6 +452,7 @@ onMounted(() => {
   if (scrollContainer.value && saved) {
     scrollContainer.value.scrollTop = Number(saved);
   }
+  onScroll();
 });
 
 function scrollToTop() {
@@ -413,6 +461,12 @@ function scrollToTop() {
       scrollContainer.value.scrollTop = 0;
     }
   });
+}
+
+function scrollToTopSmooth() {
+  if (scrollContainer.value) {
+    scrollContainer.value.scrollTo({ top: 0, behavior: "smooth" });
+  }
 }
 
 
@@ -713,6 +767,23 @@ watch(
 
 
 <style scoped>
+.scroll-top-enter-active,
+.scroll-top-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.scroll-top-enter-from,
+.scroll-top-leave-to {
+  opacity: 0;
+  transform: translateY(12px) scale(0.85);
+}
+
+.scroll-top-enter-to,
+.scroll-top-leave-from {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
 .slide-filter-enter-active,
 .slide-filter-leave-active {
   transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;

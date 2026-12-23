@@ -93,6 +93,9 @@
             value-key="id"
             :label-formatter="item => item.label"
           />
+          <p v-if="!selectedKirimKe" class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            Jika tujuan tidak tersedia maka diluar jangkauan pengiriman.
+          </p>
         </div>
 
         <!-- Catatan -->
@@ -104,7 +107,7 @@
         <div>
           <label class="block text-sm mb-1">Metode Pembayaran</label>
 
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 gap-2">
             <label
               v-for="opt in paymentOptions"
               :key="opt.value"
@@ -205,8 +208,8 @@ const emit = defineEmits(["update:open", "done", "update:items"]);
 const paymentOptions = [
   { value: "cash", label: "Cash", icon: Banknote },
   { value: "bank", label: "Bank", icon: Landmark },
-  { value: "ewallet", label: "e-Wallet", icon: Wallet },
-  { value: "qris", label: "QRIS", icon: QrCode },
+  // { value: "ewallet", label: "e-Wallet", icon: Wallet },
+  // { value: "qris", label: "QRIS", icon: QrCode },
 ];
 
 const orderTypeOptions = [

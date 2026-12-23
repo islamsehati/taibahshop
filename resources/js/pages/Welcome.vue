@@ -241,11 +241,11 @@ onUnmounted(() => {
     <!-- FOOTER -->
     <footer class="text-center py-2 px-2 text-white/80 text-sm"> 
       <a
-        href="https://wa.me/62081370100057?text=Halo%20TaibahShop%2C%20saya%20mau%20order."
+        href="https://wa.me/62085199624474?text=Halo%20TaibahShop%2C%20saya%20mau%20order."
         target="_blank"
         class="hover:underline hover:text-white transition"
       >
-        0813-7010-0057
+        0851-9962-4474
       </a>
       • taibahshop.com • 2026
     </footer>

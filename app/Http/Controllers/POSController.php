@@ -66,7 +66,12 @@ class POSController extends Controller
         return Inertia::render('POS/Index', [
             'products' => $products,
             'search' => $request->get('search', ''),
-            'users' => User::whereNotIn('id', [1])->where('class', 'like', "%customer%")->select('id', 'name', 'username')->get(),
+            'users' => User::whereNotIn('id', [1])
+                ->where(function ($q) {
+                    $q->where('class', 'like', '%customer%')
+                      ->orWhereNull('class');
+                })
+                ->select('id', 'name', 'username')->get(),
 
             // 🏷️ Kategori aktif berdasarkan produk & cabang
             'categories' => Category::whereIn('id',
