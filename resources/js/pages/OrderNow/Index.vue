@@ -181,7 +181,7 @@
 
 
       <!-- Tombol Kembali ke Atas -->
-      <div class="sticky bottom-0 z-30 flex justify-start px-4 pointer-events-none">
+      <div class="sticky bottom-10 xs:bottom-0 z-30 flex justify-start px-4 pointer-events-none">
         <Transition name="scroll-top">
           <button
             v-if="showScrollTop"
