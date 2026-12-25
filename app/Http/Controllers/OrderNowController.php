@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\OngkosKirim;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class OrderNowController extends Controller
 {
@@ -70,11 +71,28 @@ class OrderNowController extends Controller
             ->paginate($perpage)
             ->withQueryString();
 
+        // Jangan kirim gambar yang filenya tidak ada, agar tidak memicu 403.
+        $products->getCollection()->transform(function ($product) {
+            $product->images = collect($product->images ?? [])
+                ->filter(fn ($image) => Storage::disk('public')->exists(ltrim($image, '/')))
+                ->values()
+                ->all();
+
+            return $product;
+        });
+
         $userName = Auth::check() ? Auth::user()->username : '';
 
         return Inertia::render('OrderNow/Index', [
             'userName'     => $userName,
             'products'     => $products,
+            'validImages'  => Product::where('is_active', true)
+                ->where('is_public', true)
+                ->pluck('images')
+                ->flatten()
+                ->filter(fn ($image) => is_string($image) && Storage::disk('public')->exists(ltrim($image, '/')))
+                ->unique()
+                ->values(),
             'search'       => $request->get('search', ''),
             'categories'   => Category::whereIn('id',
                 DB::table('category_product')

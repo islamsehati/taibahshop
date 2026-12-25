@@ -40,10 +40,11 @@
           <Link :href="`/product/${it.slug}`" class="w-16 aspect-square rounded-md bg-gray-100 dark:bg-gray-800
                       flex items-center justify-center overflow-hidden">
             <img
-              v-if="it.preview"
+              v-if="it.preview && !failedPreviews.has(it.preview)"
               :src="`/storage/${it.preview}`"
               alt="Product Image"
               class="w-full h-full object-cover"
+              @error="failedPreviews.add(it.preview)"
             />
             <ImageIcon
               v-else
@@ -139,6 +140,7 @@ const props = defineProps({
 const emit = defineEmits(["update:open", "checkout", "update:items", "import-order", "remove-item", "clear-store-cart"]);
 
 const cartScrollContainer = ref(null);
+const failedPreviews = ref(new Set());
 
 watch(
   () => props.items.length,

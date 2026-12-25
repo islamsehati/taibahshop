@@ -11,9 +11,14 @@
     />
 
     <div class="flex-1 relative">
-      <div @click="() => { cartOpen = true; }" class="hidden sm:flex cursor-pointer absolute -translate-1/2 top-1/2 left-1/2 z-20 bg-blue-500 text-white px-2 py-1 rounded-lg shadow-lg hover:bg-blue-600 transition-colors duration-300">
+      <button
+        v-if="!cartOpen"
+        type="button"
+        @click="cartOpen = true"
+        class="hidden sm:flex cursor-pointer absolute -translate-1/2 top-1/2 left-1/2 z-20 bg-blue-500 text-white px-2 py-1 rounded-lg shadow-lg hover:bg-blue-600 transition-colors duration-300"
+      >
         Buka CART
-      </div>
+      </button>
     </div>
 
     <!-- Product list -->
@@ -24,7 +29,6 @@
           class="relative flex items-center gap-2 px-2 py-1.5 bg-accent rounded-lg text-sm hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-500"
           @click="() => { cartOpen = true; }"
           >
-          <!-- @click="() => { cartOpen = true; toggleFullscreen() }" -->
           <span
             v-if="totalItems > 0"
             class="bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full absolute -top-2 -left-2"
@@ -36,15 +40,6 @@
 
         <!-- Search Input -->
         <div class="flex-1 mx-3 relative flex items-center">
-
-            <!-- 🆕 INPUT ORDER TEXT -->
-            <!-- <textarea
-              v-model="orderText"
-              @keydown.enter.prevent="runOrderImport"
-              placeholder="Paste order di sini lalu tekan Enter"
-              class="w-[260px] border dark:border-gray-800 rounded-lg p-2 text-sm h-[90px] resize-none focus:ring focus:ring-blue-200"
-            ></textarea> -->
-
           <input
             v-model="searchInput"
             @input="!isScanMode && debouncedSearch()"
@@ -94,6 +89,7 @@
 
       <!-- Products -->
       <div
+        v-if="products?.data?.length"
         class="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-1.5 px-2"
       >
         <ProductTile
@@ -105,6 +101,29 @@
           @updateQty="updateCartQty"
           @remove="removeFromCart"
         />
+      </div>
+
+      <!-- Produk kosong -->
+      <div
+        v-else
+        class="flex flex-col items-center justify-center text-center px-6 py-16"
+      >
+        <div class="size-16 rounded-full bg-white dark:bg-gray-800 shadow-sm flex items-center justify-center">
+          <SearchX class="size-8 text-gray-400" />
+        </div>
+        <h2 class="mt-4 text-base font-semibold text-gray-800 dark:text-gray-100">
+          Produk tidak ditemukan
+        </h2>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 max-w-xs">
+          Coba kata kunci lain, atau reset pencarian dan filter untuk melihat semua produk.
+        </p>
+        <button
+          type="button"
+          @click="resetFilters"
+          class="mt-4 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 active:scale-95 transition"
+        >
+          Reset Pencarian & Filter
+        </button>
       </div>
 
       <!-- Pagination -->
@@ -213,17 +232,8 @@
 
               <!-- Tombol Reset Filter -->
               <button
-                v-if="selectedCategories.length > 0 || selectedBrands.length > 0"
-                @click="
-                  selectedCategories = [];
-                  selectedBrands = [];
-                  router.get('/pos', {
-                    search: searchInput,
-                    per_page: perPage,
-                    sort_by: sortBy,
-                    sort_direction: sortDirection
-                  }, { preserveState: true, replace: true });
-                "
+                v-if="hasActiveFilters"
+                @click="resetFilters"
                 class="py-1 px-2 ms-2 text-xs text-center rounded-md bg-red-200 dark:bg-red-900 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-200 transition-colors duration-300"
               >
                 Reset Filter
@@ -354,8 +364,8 @@ import { router, Link, usePage } from "@inertiajs/vue3";
 import ProductTile from "@/Components/ProductTile.vue";
 import CartSidebar from "@/Components/CartSidebar.vue";
 import CheckoutModal from "@/Components/CheckoutModal.vue";
-import { ShoppingBasket, ChevronsLeft, ChevronsRight, SlidersHorizontal, Sparkles, ScrollText } from "lucide-vue-next";
-import { Toaster } from "vue-sonner";
+import { ShoppingBasket, ChevronsLeft, ChevronsRight, SlidersHorizontal, Sparkles, ScrollText, SearchX } from "lucide-vue-next";
+import { Toaster, toast } from "vue-sonner";
 import "vue-sonner/style.css";
 
 import dayjs from "dayjs";
@@ -387,23 +397,29 @@ const branchId = computed(() => usePage().props.auth.user.branch_id);
 // ======================================================
 // QUERY STATE (SINGLE SOURCE OF TRUTH)
 // ======================================================
-const urlParams = new URLSearchParams(window.location.search);
+function readQuery(search) {
+  const params = new URLSearchParams(search);
+  const parseIds = (value) => (value ? value.split(",").map(Number) : []);
 
-const page = ref(Number(urlParams.get("page")) || 1);
-const perPage = ref(Number(urlParams.get("per_page")) || 100);
-const sortBy = ref(urlParams.get("sort_by") || "updated_at");
-const sortDirection = ref(urlParams.get("sort_direction") || "desc");
-const searchInput = ref(urlParams.get("search") || props.search || "");
-const selectedCategories = ref(
-  urlParams.get("categories")
-    ? urlParams.get("categories").split(",").map(Number)
-    : []
-);
-const selectedBrands = ref(
-  urlParams.get("brands")
-    ? urlParams.get("brands").split(",").map(Number)
-    : []
-);
+  return {
+    page: Number(params.get("page")) || 1,
+    perPage: Number(params.get("per_page")) || 100,
+    sortBy: params.get("sort_by") || "updated_at",
+    sortDirection: params.get("sort_direction") || "desc",
+    search: params.get("search") || "",
+    categories: parseIds(params.get("categories")),
+    brands: parseIds(params.get("brands")),
+  };
+}
+
+const initialQuery = readQuery(window.location.search);
+const page = ref(initialQuery.page);
+const perPage = ref(initialQuery.perPage);
+const sortBy = ref(initialQuery.sortBy);
+const sortDirection = ref(initialQuery.sortDirection);
+const searchInput = ref(initialQuery.search || props.search || "");
+const selectedCategories = ref(initialQuery.categories);
+const selectedBrands = ref(initialQuery.brands);
 
 // ======================================================
 // SCROLL
@@ -411,6 +427,7 @@ const selectedBrands = ref(
 const scrollContainer = ref(null);
 
 onBeforeUnmount(() => {
+  clearTimeout(timeout);
   if (scrollContainer.value) {
     localStorage.setItem("pos_scroll", scrollContainer.value.scrollTop);
   }
@@ -481,6 +498,27 @@ function toggleBrand(id) {
   applyFilters();
 }
 
+const hasActiveFilters = computed(() =>
+  searchInput.value !== "" ||
+  selectedCategories.value.length > 0 ||
+  selectedBrands.value.length > 0 ||
+  perPage.value !== 100 ||
+  sortBy.value !== "updated_at" ||
+  sortDirection.value !== "desc"
+);
+
+function resetFilters() {
+  clearTimeout(timeout);
+  searchInput.value = "";
+  selectedCategories.value = [];
+  selectedBrands.value = [];
+  perPage.value = 100;
+  sortBy.value = "updated_at";
+  sortDirection.value = "desc";
+  page.value = 1;
+  applyFilters();
+}
+
 // ======================================================
 // SEARCH (DEBOUNCE)
 // ======================================================
@@ -498,20 +536,28 @@ function debouncedSearch() {
 }
 
 function resetSearch() {
+  clearTimeout(timeout);
   searchInput.value = "";
   applyFilters();
 }
 
 // ======================================================
-// SYNC PAGE FROM INERTIA URL (PAGINATION FIX)
+// SYNC QUERY STATE FROM INERTIA URL
 // ======================================================
 const inertiaPage = usePage();
 
 watch(
   () => inertiaPage.url,
-  () => {
-    const params = new URLSearchParams(window.location.search);
-    page.value = Number(params.get("page")) || 1;
+  (url) => {
+    clearTimeout(timeout);
+    const query = readQuery(url.split("?")[1] || "");
+    page.value = query.page;
+    perPage.value = query.perPage;
+    sortBy.value = query.sortBy;
+    sortDirection.value = query.sortDirection;
+    searchInput.value = query.search;
+    selectedCategories.value = query.categories;
+    selectedBrands.value = query.brands;
   }
 );
 
@@ -520,8 +566,7 @@ watch(
 // ======================================================
 
 const cartKey = "pos_cart_v1";
-// const cartItems = ref(JSON.parse(localStorage.getItem(cartKey) || "[]"));
-const cartOpen = ref(window.innerWidth >= 768);
+const cartOpen = ref(window.innerWidth >= 640);
 const filterOpen = ref(false);
 const checkoutOpen = ref(false);
 const checkoutCustomerID = ref(null);
@@ -542,7 +587,7 @@ const getActiveKey = (groupName) => `${branchId.value}_${groupName}`;
 const activeCartKey = computed(() => getActiveKey(activeGroup.value));
 
 // Ambil semua cart dari localStorage
-let rawCart = JSON.parse(localStorage.getItem(cartKey) || "{}");
+const rawCart = JSON.parse(localStorage.getItem(cartKey) || "{}");
 
 // Struktur cart di localStorage:
 // { A: [...items], B: [...], C: [...], D: [...], E: [...] }
@@ -613,17 +658,8 @@ function removeFromCart(product) {
   saveCart();
 }
 
-function clearCart() {
-  cartItems.value = [];
-  saveCart();
-}
-
 const totalItems = computed(() =>
   cartItems.value.reduce((s, i) => s + Number(i.quantity_mins || 0), 0)
-);
-
-const subtotal = computed(() =>
-  cartItems.value.reduce((s, i) => s + Number(i.subtotal || 0), 0)
 );
 
 // WATCHERS sync ke localStorage
@@ -634,12 +670,7 @@ watch(
       saveCart();
     } catch (e) {
       if (e.name === 'QuotaExceededError') {
-        // Gunakan vue-sonner untuk memberi tahu kasir
         toast.error("Gagal menyimpan! Memori Browser Penuh. Mohon hapus beberapa keranjang yang tidak terpakai.");
-        
-        // Opsi: Hapus otomatis log scroll atau query lama untuk memberi ruang
-        // localStorage.removeItem("pos_scroll");
-        // localStorage.removeItem("pos_last_query");
       }
     }
   }, 
@@ -695,7 +726,10 @@ function handleScanEnter() {
     );
   }
 
-  if (!found) return;
+  if (!found) {
+    toast.error(`Kode "${searchInput.value.trim()}" tidak ditemukan.`);
+    return;
+  }
 
   addToCart(found);
 
@@ -738,7 +772,7 @@ watch(
 
 // Ambil blok antara DAFTAR PESANAN : dan ========
 function extractOrderBlock(text) {
-  const regex = /DAFTAR PESANAN\s*:(.*?)(?=^=+|\Z)/ms;
+  const regex = /DAFTAR PESANAN\s*:([\s\S]*?)(?=^=+|(?![\s\S]))/m;
   const match = text.match(regex);
   return match ? match[1].trim() : "";
 }
@@ -861,86 +895,59 @@ function normalizePaymentMethod(method) {
   return "cash"; // default
 }
 
-// Pecah item → format 2 baris: Nama Produk + "x jumlah"
+// Pecah item → format utama: baris "SKU Nama Produk" lalu baris "x jumlah"
 function parseOrderItems(block) {
   const lines = block
-    .split("\n")
+    .split(/\r?\n/)
     .map(l => l.trim())
-    .filter(l => l.length > 0);
+    .filter(l => l.length > 0 && !/^[-=_:|]+$/.test(l));
+
+  const qtyLineRegex = /^(?:(?:x|×|\*)\s*(\d+)|(\d+)\s*(?:x|×|\*)|(?:qty|jumlah)\s*[:=]?\s*(\d+)|(\d+))\s*(?:pcs|pc|buah|bks|pack|unit)?$/i;
+  const inlineQtyRegex = /\s+(?:(?:x|×|\*)\s*(\d+)|(\d+)\s*(?:x|×|\*))\s*(?:pcs|pc|buah|bks|pack|unit)?$/i;
 
   const items = [];
+  let current = null;
 
-  for (let i = 0; i < lines.length; i += 2) {
-    const nameLine = lines[i];
-    const qtyLine = lines[i + 1];
+  for (const line of lines) {
+    const qtyLine = line.match(qtyLineRegex);
+    if (qtyLine) {
+      const qty = Number(qtyLine[1] || qtyLine[2] || qtyLine[3] || qtyLine[4]) || 1;
+      if (current) current.qty = qty;
+      continue;
+    }
 
     // === AMBIL SKU: KATA PERTAMA SAJA ===
-    const skuMatch = nameLine.match(/^(\S+)/);
+    const skuMatch = line.match(/^(\S+)(?:\s+[-:|]\s*|\s+)?(.*)$/);
     if (!skuMatch) continue;
 
     const sku = skuMatch[1];
-    const name = nameLine.slice(sku.length).trim();
+    let name = (skuMatch[2] || "").trim();
+    let qty = 1;
 
-    // === AMBIL QTY ===
-    const qtyMatch = qtyLine?.match(/x\s*(\d+)/i);
-    const qty = qtyMatch ? Number(qtyMatch[1]) : 1;
+    const inlineQty = name.match(inlineQtyRegex);
+    if (inlineQty) {
+      qty = Number(inlineQty[1] || inlineQty[2]) || 1;
+      name = name.slice(0, inlineQty.index).trim();
+    }
 
-    items.push({ sku, name, qty });
+    current = { sku, name, qty };
+    items.push(current);
   }
 
   return items;
 }
 
 
-// Fuzzy matching sederhana
-function similarity(a, b) {
-  a = a.toLowerCase();
-  b = b.toLowerCase();
-  if (a === b) return 1;
+// Cocokkan kode item dengan SKU atau slug produk (tanpa kemiripan nama)
+function findBestMatch(code, products) {
+  const key = String(code || "").trim().toLowerCase();
+  if (!key) return null;
 
-  let matches = 0;
-  for (const word of a.split(" ")) {
-    if (b.includes(word)) matches++;
-  }
-  return matches / a.split(" ").length;
-}
-
-function findBestMatch(sku, nameText, products) {
-  const s = String(sku || "").trim().toLowerCase();
-  const n = String(nameText || "").trim().toLowerCase();
-
-  // 1. SKU sama persis
-  const exactSku = products.find(
-    p => String(p.sku || "").trim().toLowerCase() === s
-  );
-  if (exactSku) return exactSku;
-
-  // 2. Nama produk sama persis
-  if (n) {
-    const exactName = products.find(
-      p => String(p.name || "").trim().toLowerCase() === n
-    );
-    if (exactName) return exactName;
-  }
-
-  // 3. Cadangan: skor kemiripan, utamakan yang panjangnya paling dekat
-  let best = null;
-  let bestScore = -1;
-
-  for (const p of products) {
-    const pSku = String(p.sku || "").toLowerCase();
-    const pName = String(p.name || "").toLowerCase();
-    const score =
-      Math.max(similarity(s, pSku), n ? similarity(n, pName) : 0) -
-      Math.abs((n || s).length - Math.max(pSku.length, pName.length)) / 1000;
-
-    if (score > bestScore) {
-      bestScore = score;
-      best = p;
-    }
-  }
-
-  return best;
+  return products.find(p => {
+    const sku = String(p.sku || "").trim().toLowerCase();
+    const slug = String(p.slug || "").trim().toLowerCase();
+    return sku === key || slug === key;
+  }) || null;
 }
 
 function findUserByUsername(username, users) {
@@ -961,26 +968,34 @@ function onImportOrder(orderText) {
   const block = extractOrderBlock(orderText);
   const items = parseOrderItems(block);
 
+  const unmatched = [];
+
   items.forEach(item => {
-    const best = findBestMatch(item.sku, item.name, props.allProductForText);
-    if (!best) return;
-    addToCart(best);
-    updateCartQty({ product: best, quantity_mins: item.qty });
+    const best = findBestMatch(item.sku, props.allProductForText);
+    if (!best) {
+      unmatched.push(`${item.sku}${item.name ? ` ${item.name}` : ""}`.trim());
+      return;
+    }
+    const qty = Math.max(1, Number(item.qty) || 1);
+    const found = cartItems.value.find(i => i.product_id === best.id);
+
+    if (found) {
+      updateCartQty({ product: best, quantity_mins: found.quantity_mins + qty });
+    } else {
+      addToCart(best);
+      if (qty > 1) updateCartQty({ product: best, quantity_mins: qty });
+    }
   });
 
+  if (unmatched.length > 0) {
+    toast.error(`Produk tidak ditemukan: ${unmatched.join(", ")}`);
+  }
+
   // Ambil notes, payment, date, orderType
-
-  // console.log("RAW ORDER TEXT:", orderText);
-
   const rawDate = extractDate(orderText);
-  // console.log("RAW DATE:", rawDate);
-
   const normalized = rawDate ? normalizeDate(rawDate) : null;
-  // console.log("NORMALIZED DATE:", normalized);
 
   checkoutDate.value = normalized;
-  // console.log("CHECKOUT DATE AFTER SET:", checkoutDate.value);
-  
   checkoutNotes.value = extractNotes(orderText) || "";
   checkoutPaymentMethod.value = extractPayment(orderText) || "cash";
   checkoutOrderType.value = extractOrderType(orderText) ?? null;
@@ -1032,36 +1047,6 @@ function onImportOrder(orderText) {
 
 
 }
-
-
-//////////// FULLSCREEN CONTROL ////////////
-
-
-
-const toggleFullscreen = () => {
-  const elem = document.documentElement;
-
-  if (!document.fullscreenElement) {
-    // Masuk ke Full Screen
-    if (elem.requestFullscreen) {
-      elem.requestFullscreen();
-    } else if (elem.webkitRequestFullscreen) { /* Safari/Chrome Lama */
-      elem.webkitRequestFullscreen();
-    } else if (elem.msRequestFullscreen) { /* IE11 */
-      elem.msRequestFullscreen();
-    }
-  } 
-  // else {
-  //   // Keluar dari Full Screen
-  //   if (document.exitFullscreen) {
-  //     document.exitFullscreen();
-  //   } else if (document.webkitExitFullscreen) {
-  //     document.webkitExitFullscreen();
-  //   } else if (document.msExitFullscreen) {
-  //     document.msExitFullscreen();
-  //   }
-  // }
-};
 
 
 </script>

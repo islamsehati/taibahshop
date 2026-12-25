@@ -4,11 +4,14 @@
           <!-- Overlay TUTUP -->
       <div
         v-if="isStoreClosed"
-        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 
-              z-500 bg-red-600/90 text-white text-3xl font-bold 
-              px-8 py-4 rounded-xl shadow-xl backdrop-blur-sm"
+        class="fixed inset-0 z-500 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4"
       >
-        TUTUP
+        <div class="bg-red-600/95 text-white text-center px-8 py-4 rounded-xl shadow-xl">
+          <p class="text-3xl font-bold">TUTUP</p>
+          <p class="text-sm mt-1 font-medium text-white/90">
+            Toko sedang tutup. Silakan pilih store lain.
+          </p>
+        </div>
       </div>
 
     <Toaster position="top-right" richColors />
@@ -107,19 +110,48 @@
         </div>
       </div>
 
-      <!-- Products -->
+      <!-- Products (masonry: isi kolom kiri dulu, tinggi kartu fleksibel) -->
       <div
-        class="grid grid-cols-2 xs:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 px-4 pt-4"
+        v-if="products?.data?.length"
+        class="columns-2 xs:columns-3 lg:columns-4 xl:columns-5 gap-4 px-4 pt-4"
       >
-        <ProductTileOrderNow
+        <div
           v-for="p in products.data"
           :key="p.id"
-          :product="p"
-          :cart-items="cartItems"
-          @add="addToCart"
-          @updateQty="updateCartQty"
-          @remove="removeFromCart"
-        />
+          class="mb-4 break-inside-avoid"
+        >
+          <ProductTileOrderNow
+            :product="p"
+            :cart-items="cartItems"
+            :disabled="isStoreClosed"
+            @add="addToCart"
+            @updateQty="updateCartQty"
+            @remove="removeFromCart"
+          />
+        </div>
+      </div>
+
+      <!-- Produk kosong -->
+      <div
+        v-else
+        class="flex flex-col items-center justify-center text-center px-6 py-16"
+      >
+        <div class="size-16 rounded-full bg-white dark:bg-gray-800 shadow-sm flex items-center justify-center">
+          <SearchX class="size-8 text-gray-400" />
+        </div>
+        <h2 class="mt-4 text-base font-semibold text-gray-800 dark:text-gray-100">
+          Produk tidak ditemukan
+        </h2>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 max-w-xs">
+          Coba kata kunci lain, atau reset pencarian dan filter untuk melihat semua produk.
+        </p>
+        <button
+          type="button"
+          @click="resetSearchAndFilters"
+          class="mt-4 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 active:scale-95 transition"
+        >
+          Reset Pencarian & Filter
+        </button>
       </div>
 
       <!-- Pagination -->
@@ -181,7 +213,10 @@
 
 
       <!-- Tombol Kembali ke Atas -->
-      <div class="sticky bottom-10 xs:bottom-0 z-30 flex justify-start px-4 pointer-events-none">
+      <div
+        class="sticky bottom-10 xs:bottom-0 z-30 flex justify-start px-4 pointer-events-none transition-[bottom] duration-250"
+        :class="cartToastVisible ? 'max-sm:bottom-[calc(4.5rem+env(safe-area-inset-bottom))]!' : ''"
+      >
         <Transition name="scroll-top">
           <button
             v-if="showScrollTop"
@@ -339,6 +374,34 @@
       </div>
     </transition>
 
+    <!-- Toast keranjang (mobile) -->
+    <Transition name="cart-toast">
+      <button
+        v-if="cartToastVisible"
+        type="button"
+        class="sm:hidden fixed left-4 right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40
+               flex items-center justify-between gap-3 px-4 py-3 rounded-xl
+               bg-gray-900 text-white shadow-2xl border border-white/10"
+        @click="openCartFromToast"
+      >
+        <span class="flex items-center gap-3 text-left min-w-0">
+          <span class="relative shrink-0">
+            <ShoppingBasket class="size-6" />
+            <span class="absolute -top-1.5 -right-2 bg-red-500 text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center">
+              {{ totalItems }}
+            </span>
+          </span>
+          <span class="flex flex-col min-w-0">
+            <span class="text-xs text-white/70">{{ totalItems }} item di keranjang</span>
+            <span class="text-sm font-semibold truncate">Rp{{ activeCartSubtotal.toLocaleString('id-ID') }}</span>
+          </span>
+        </span>
+        <span class="shrink-0 text-sm font-semibold text-blue-300">
+          Lihat Keranjang
+        </span>
+      </button>
+    </Transition>
+
     <!-- Checkout Modal -->
     <CheckoutModalOrderNow
       v-model:open="checkoutOpen"
@@ -366,7 +429,7 @@ import ProductTileOrderNow from "@/Components/ProductTileOrderNow.vue";
 import CartSidebarOrderNow from "@/Components/CartSidebarOrderNow.vue";
 import CheckoutModalOrderNow from "@/Components/CheckoutModalOrderNow.vue";
 import StoreModal from "@/Components/StoreModal.vue";
-import { ShoppingBasket, ChevronsLeft, ChevronsRight, SlidersHorizontal, Store, Search, ArrowUp } from "lucide-vue-next";
+import { ShoppingBasket, ChevronsLeft, ChevronsRight, SlidersHorizontal, Store, Search, SearchX, ArrowUp } from "lucide-vue-next";
 import { Toaster } from "vue-sonner";
 import "vue-sonner/style.css";
 
@@ -375,6 +438,7 @@ import "vue-sonner/style.css";
 ========================= */
 const props = defineProps({
   products: Object,
+  validImages: { type: Array, default: () => [] },
   search: { type: String, default: "" },
   users: Array,
   userName: String,
@@ -609,16 +673,45 @@ function resetSearch() {
   applyFilters();
 }
 
+function resetSearchAndFilters() {
+  searchInput.value = "";
+  selectedCategories.value = [];
+  selectedBrands.value = [];
+  page.value = 1;
+  applyFilters();
+}
+
 /* =========================
    CART (UNCHANGED)
 ========================= */
 const cartKey = "ordernow_cart_v1";
 const cartItems = ref(JSON.parse(localStorage.getItem(cartKey) || "[]"));
+
+// Hapus preview gambar lama yang filenya sudah tidak ada.
+function sanitizeCartPreviews() {
+  const valid = new Set(props.validImages || []);
+  let changed = false;
+  for (const item of cartItems.value) {
+    if (item.preview && !valid.has(item.preview)) {
+      item.preview = "";
+      changed = true;
+    }
+  }
+  if (changed) {
+    cartItems.value = [...cartItems.value];
+    try {
+      localStorage.setItem(cartKey, JSON.stringify(cartItems.value));
+    } catch {}
+  }
+}
+watch(() => props.validImages, sanitizeCartPreviews, { immediate: true });
+
 const checkoutOpen = ref(false);
 const filterOpen = ref(false);
 const cartOpen = ref(window.innerWidth >= 768);
 
 function addToCart(product) {
+  if (isStoreClosed.value) return;
   const found = cartItems.value.find(
     i => i.product_id === product.id && i.store_id === props.currentStore.id
   );
@@ -638,6 +731,7 @@ function addToCart(product) {
       preview: product.images?.[0] ?? "",
     }];
   }
+  notifyCartChange();
 }
 
 
@@ -673,6 +767,7 @@ function updateCartQty({ product, quantity_mins }) {
     cartItems.value.splice(idx, 1, updatedItem); // replace di array
     // Atau assign array baru untuk memastikan reactivity
     cartItems.value = [...cartItems.value];
+    notifyCartChange();
   }
 }
 
@@ -682,6 +777,7 @@ function removeFromCart(product) {
   cartItems.value = cartItems.value.filter(
     i => !(i.product_id === product.id && i.store_id === props.currentStore.id)
   );
+  notifyCartChange();
 }
 
 
@@ -709,6 +805,44 @@ const totalItems = computed(() =>
     0
   )
 );
+
+const activeCartSubtotal = computed(() =>
+  activeCartItems.value.reduce(
+    (s, i) => s + Number(i.price || 0) * Number(i.quantity_mins || 0),
+    0
+  )
+);
+
+/* =========================
+   TOAST KERANJANG (MOBILE)
+========================= */
+const showCartToast = ref(false);
+const cartToastVisible = computed(
+  () => showCartToast.value && totalItems.value > 0 && !cartOpen.value
+);
+let cartToastTimer = null;
+
+function notifyCartChange() {
+  clearTimeout(cartToastTimer);
+  if (totalItems.value <= 0) {
+    showCartToast.value = false;
+    return;
+  }
+  showCartToast.value = true;
+  cartToastTimer = setTimeout(() => {
+    showCartToast.value = false;
+  }, 4000);
+}
+
+function openCartFromToast() {
+  clearTimeout(cartToastTimer);
+  showCartToast.value = false;
+  cartOpen.value = true;
+}
+
+onBeforeUnmount(() => {
+  clearTimeout(cartToastTimer);
+});
 
 
 watch(
@@ -787,6 +921,17 @@ watch(
 .scroll-top-leave-from {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+
+.cart-toast-enter-active,
+.cart-toast-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.cart-toast-enter-from,
+.cart-toast-leave-to {
+  opacity: 0;
+  transform: translateY(16px);
 }
 
 .slide-filter-enter-active,

@@ -16,6 +16,7 @@ use App\Models\Voucher;
 use App\Models\VoucherUsage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
@@ -62,6 +63,16 @@ class POSController extends Controller
             ->orderBy($sortBy, $sortDirection)
             ->paginate($perpage)
             ->withQueryString();
+
+        // Jangan kirim gambar yang filenya tidak ada, agar tidak memicu 403.
+        $products->getCollection()->transform(function ($product) {
+            $product->images = collect($product->images ?? [])
+                ->filter(fn ($image) => Storage::disk('public')->exists(ltrim($image, '/')))
+                ->values()
+                ->all();
+
+            return $product;
+        });
 
         return Inertia::render('POS/Index', [
             'products' => $products,

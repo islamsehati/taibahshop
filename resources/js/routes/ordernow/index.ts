@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\OrderNowController::store
-* @see app/Http/Controllers/OrderNowController.php:17
+* @see app/Http/Controllers/OrderNowController.php:18
 * @route '/@{branch}'
 */
 export const store = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\OrderNowController::store
-* @see app/Http/Controllers/OrderNowController.php:17
+* @see app/Http/Controllers/OrderNowController.php:18
 * @route '/@{branch}'
 */
 store.url = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ store.url = (args: { branch: string | { slug: string } } | [branch: string | { s
 
 /**
 * @see \App\Http\Controllers\OrderNowController::store
-* @see app/Http/Controllers/OrderNowController.php:17
+* @see app/Http/Controllers/OrderNowController.php:18
 * @route '/@{branch}'
 */
 store.get = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -59,7 +59,7 @@ store.get = (args: { branch: string | { slug: string } } | [branch: string | { s
 
 /**
 * @see \App\Http\Controllers\OrderNowController::store
-* @see app/Http/Controllers/OrderNowController.php:17
+* @see app/Http/Controllers/OrderNowController.php:18
 * @route '/@{branch}'
 */
 store.head = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -69,7 +69,7 @@ store.head = (args: { branch: string | { slug: string } } | [branch: string | { 
 
 /**
 * @see \App\Http\Controllers\OrderNowController::store
-* @see app/Http/Controllers/OrderNowController.php:17
+* @see app/Http/Controllers/OrderNowController.php:18
 * @route '/@{branch}'
 */
 const storeForm = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ const storeForm = (args: { branch: string | { slug: string } } | [branch: string
 
 /**
 * @see \App\Http\Controllers\OrderNowController::store
-* @see app/Http/Controllers/OrderNowController.php:17
+* @see app/Http/Controllers/OrderNowController.php:18
 * @route '/@{branch}'
 */
 storeForm.get = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -89,7 +89,7 @@ storeForm.get = (args: { branch: string | { slug: string } } | [branch: string |
 
 /**
 * @see \App\Http\Controllers\OrderNowController::store
-* @see app/Http/Controllers/OrderNowController.php:17
+* @see app/Http/Controllers/OrderNowController.php:18
 * @route '/@{branch}'
 */
 storeForm.head = (args: { branch: string | { slug: string } } | [branch: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

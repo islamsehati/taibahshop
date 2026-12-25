@@ -15,12 +15,12 @@
       <div class="flex justify-start">
         <button
           @click="closeSidebar"
-          class="text-sm sm:hidden mr-2 text-gray-500 cursor-pointer"
+          class="text-sm mr-2 text-gray-500 cursor-pointer"
+          title="Tutup cart"
         >
           <ArrowLeft class="size-4" />
         </button>
-        <h3 class="sm:hidden font-semibold cursor-pointer" @click="closeSidebar">Cart</h3>
-        <h3 class="hidden sm:flex font-semibold">Cart</h3>
+        <h3 class="font-semibold">Cart</h3>
       </div>
       <h3 class="font-semibold"><span>{{ totalQty }} / </span><span>{{ items.length }} item{{ items.length > 1 ? 's' : '' }}</span></h3>
     </div>
@@ -96,25 +96,46 @@
         <div
           class="pt-2 mt-2 fixed left-0 bottom-0 w-full px-3 pb-4 bg-background border-t-2"
         >
-          <div class="flex justify-between font-semibold">
-            Subtotal <span>Rp{{ formatPrice(subtotal) }}</span>
-          </div>
+          <template v-if="confirmClear">
+            <p class="text-sm font-medium mb-2">Hapus semua item di cart grup ini?</p>
+            <div class="flex gap-2">
+              <button
+                class="w-full bg-gray-200 text-black dark:bg-gray-800 dark:text-white rounded-md py-2"
+                @click="confirmClear = false"
+              >
+                Batal
+              </button>
+              <button
+                class="w-full bg-red-500 text-white rounded-md py-2"
+                @click="confirmClearAll"
+              >
+                Ya, Hapus
+              </button>
+            </div>
+          </template>
 
-          <div class="mt-3 flex gap-2">
-            <button
-              class="w-12 bg-red-500 text-white rounded-md py-1 grow-0"
-              @click="$emit('clear-group')"
-            >
-              <Trash2 class="size-5 mx-auto" />
-            </button>
+          <template v-else>
+            <div class="flex justify-between font-semibold">
+              Subtotal <span>Rp{{ formatPrice(subtotal) }}</span>
+            </div>
 
-            <button
-              class="w-full bg-gray-800 text-white dark:bg-white dark:text-black rounded-md py-2"
-              @click="$emit('checkout')"
-            >
-              Checkout
-            </button>
-          </div>
+            <div class="mt-3 flex gap-2">
+              <button
+                class="w-12 bg-red-500 text-white rounded-md py-1 grow-0"
+                title="Hapus semua item cart"
+                @click="confirmClear = true"
+              >
+                <Trash2 class="size-5 mx-auto" />
+              </button>
+
+              <button
+                class="w-full bg-gray-800 text-white dark:bg-white dark:text-black rounded-md py-2"
+                @click="$emit('checkout')"
+              >
+                Checkout
+              </button>
+            </div>
+          </template>
         </div>
       </div>
 
@@ -158,6 +179,7 @@ const props = defineProps({
 const emit = defineEmits(["update:open", "checkout", "update:items", "import-order", "clear-group"]);
 
 const cartScrollContainer = ref(null);
+const confirmClear = ref(false);
 
 watch(
   () => props.items.length,
@@ -168,6 +190,19 @@ watch(
     }
   }
 );
+
+// Tutup konfirmasi saat cart diganti, dikosongkan, atau sidebar ditutup
+watch(
+  () => [props.items, props.items.length, props.open],
+  ([, length, open]) => {
+    if (length === 0 || !open) confirmClear.value = false;
+  }
+);
+
+function confirmClearAll() {
+  emit("clear-group");
+  confirmClear.value = false;
+}
 
 function closeSidebar() {
   emit("update:open", false);

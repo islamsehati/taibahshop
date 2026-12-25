@@ -3,10 +3,11 @@
     <!-- Gambar -->
     <Link :href="`/produk/${product.id}/show`" class="flex justify-center bg-zinc-50 dark:bg-zinc-900 rounded-md m-3 overflow-hidden -mb-1">
       <img
-        v-if="product.images?.length > 0"
+        v-if="product.images?.length > 0 && !imageFailed"
         :src="`/storage/${product.images[0]}`"
         alt=""
         class="w-full aspect-square object-cover"
+        @error="imageFailed = true"
       />
       <div
         v-else
@@ -101,6 +102,12 @@ const props = defineProps({
   cartItems: Array,
 });
 const emit = defineEmits(["add", "updateQty", "remove"]);
+
+const imageFailed = ref(false);
+watch(
+  () => props.product?.images?.[0],
+  () => (imageFailed.value = false)
+);
 
 const inCartItem = computed(() =>
   props.cartItems.find((i) => i.product_id === props.product.id)

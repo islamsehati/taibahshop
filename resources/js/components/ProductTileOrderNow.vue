@@ -3,10 +3,12 @@
     <!-- Gambar -->
     <Link :href="`/product/${product.slug ?? product.id}`" class="flex justify-center bg-zinc-50 dark:bg-zinc-900 rounded-t-xl overflow-hidden">
       <img
-        v-if="product.images?.length > 0"
+        v-if="product.images?.length > 0 && !imageFailed"
         :src="`/storage/${product.images[0]}`"
         alt=""
-        class="w-full max-h-72 object-cover"
+        loading="lazy"
+        class="block w-full h-auto"
+        @error="imageFailed = true"
       />
       <div
         v-else
@@ -55,7 +57,8 @@
       <!-- Jika belum di cart -->
       <button
         v-if="!inCart"
-        class="w-full rounded-md py-[2.8px] border border-foreground/20 hover:bg-foreground active:bg-foreground hover:text-background active:text-background select-none"
+        class="w-full rounded-md py-[2.8px] border border-foreground/20 hover:bg-foreground active:bg-foreground hover:text-background active:text-background select-none disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none"
+        :disabled="disabled"
         @click="$emit('add', product)"
       >
         + Cart
@@ -100,8 +103,15 @@ import { Link } from "@inertiajs/vue3";
 const props = defineProps({
   product: Object,
   cartItems: Array,
+  disabled: { type: Boolean, default: false },
 });
 const emit = defineEmits(["add", "updateQty", "remove"]);
+
+const imageFailed = ref(false);
+watch(
+  () => props.product?.images?.[0],
+  () => (imageFailed.value = false)
+);
 
 const inCartItem = computed(() =>
   props.cartItems.find((i) => i.product_id === props.product.id)
