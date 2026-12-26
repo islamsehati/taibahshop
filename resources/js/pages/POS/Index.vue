@@ -902,8 +902,16 @@ function parseOrderItems(block) {
     .map(l => l.trim())
     .filter(l => l.length > 0 && !/^[-=_:|]+$/.test(l));
 
-  const qtyLineRegex = /^(?:(?:x|×|\*)\s*(\d+)|(\d+)\s*(?:x|×|\*)|(?:qty|jumlah)\s*[:=]?\s*(\d+)|(\d+))\s*(?:pcs|pc|buah|bks|pack|unit)?$/i;
-  const inlineQtyRegex = /\s+(?:(?:x|×|\*)\s*(\d+)|(\d+)\s*(?:x|×|\*))\s*(?:pcs|pc|buah|bks|pack|unit)?$/i;
+  // Baris qty boleh diikuti harga, contoh: "x 4 = Rp 168.000"
+  const priceSuffix = "(?:\\s*[=:]\\s*(?:Rp\\.?\\s*)?[\\d.,]+)?";
+  const qtyLineRegex = new RegExp(
+    "^(?:(?:x|×|\\*)\\s*(\\d+)|(\\d+)\\s*(?:x|×|\\*)|(?:qty|jumlah)\\s*[:=]?\\s*(\\d+)|(\\d+))\\s*(?:pcs|pc|buah|bks|pack|unit)?" + priceSuffix + "$",
+    "i"
+  );
+  const inlineQtyRegex = new RegExp(
+    "\\s+(?:(?:x|×|\\*)\\s*(\\d+)|(\\d+)\\s*(?:x|×|\\*))\\s*(?:pcs|pc|buah|bks|pack|unit)?" + priceSuffix + "$",
+    "i"
+  );
 
   const items = [];
   let current = null;
