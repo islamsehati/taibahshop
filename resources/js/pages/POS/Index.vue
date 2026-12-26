@@ -23,64 +23,82 @@
 
     <!-- Product list -->
     <div ref="scrollContainer" class="overflow-auto ms-auto w-full sm:w-[calc(100vw-20rem)] lg:w-[calc(100vw-24rem)] pb-16 bg-linear-to-br from-blue-200 to-green-300 dark:from-blue-950 dark:to-green-950 from-10% to-90%">
-      <div class="flex items-center justify-between sticky top-0 mb-0.5 p-4 backdrop-blur-xl">
-        <!-- Tombol Cart (mobile) -->
+      <div class="sticky top-0 z-30 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-3 mb-0.5 bg-white/75 dark:bg-gray-900/75 backdrop-blur-xl border-b border-black/5 dark:border-white/10 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <!-- Tombol Cart (tampil saat cart tertutup) -->
         <button
-          class="relative flex items-center gap-2 px-2 py-1.5 bg-accent rounded-lg text-sm hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-500"
-          @click="() => { cartOpen = true; }"
-          >
+          v-if="!cartOpen"
+          type="button"
+          aria-label="Buka keranjang"
+          title="Buka keranjang"
+          class="relative flex items-center justify-center h-11 w-11 shrink-0 rounded-xl bg-accent text-accent-foreground shadow-sm transition hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          @click="cartOpen = true"
+        >
           <span
             v-if="totalItems > 0"
-            class="bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full absolute -top-2 -left-2"
+            class="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 flex items-center justify-center rounded-full bg-blue-500 text-white text-[11px] font-semibold ring-2 ring-white dark:ring-gray-900"
           >
             {{ totalItems }}
           </span>
           <ShoppingBasket class="size-5" />
         </button>
 
-        <!-- Search Input -->
-        <div class="flex-1 mx-3 relative flex items-center">
+        <!-- Search pill -->
+        <div
+          class="flex-1 min-w-0 flex items-center h-12 rounded-xl bg-white/90 dark:bg-gray-900/80 border-2 shadow-sm transition focus-within:ring-2"
+          :class="isScanMode
+            ? 'border-red-500 focus-within:ring-red-200'
+            : 'border-accent-foreground/15 focus-within:border-blue-500 focus-within:ring-blue-200'"
+        >
+          <span class="pl-3 pr-2 text-gray-400" aria-hidden="true">
+            <Search class="size-5" />
+          </span>
           <input
             v-model="searchInput"
             @input="!isScanMode && debouncedSearch()"
             @keydown.enter.prevent="isScanMode && handleScanEnter()"
             type="text"
             :placeholder="isScanMode ? 'Inputkan Kode' : 'Cari produk...'"
-            :class="[
-                'w-full border-2 rounded-lg p-2 pr-10 text-sm focus:ring',
-                isScanMode
-                  ? 'border-red-500 ring-red-200'
-                  : 'border-accent-foreground/30 ring-blue-200'
-              ]"
-            class="w-full border-accent-foreground/30 border-2 rounded-lg p-2 pr-10 text-sm focus:ring focus:ring-blue-200"
+            :aria-label="isScanMode ? 'Input kode produk' : 'Cari produk'"
+            class="flex-1 min-w-0 h-full bg-transparent outline-none text-base sm:text-sm placeholder:text-gray-400"
           />
 
           <!-- Tombol Reset (X) -->
           <button
             v-if="searchInput.length > 0"
+            type="button"
             @click="resetSearch"
-            class="absolute right-[50px] top-1/2 -translate-y-1/2 text-gray-800 dark:text-gray-100 hover:bg-gray-300 bg-gray-100 dark:bg-gray-700 rounded-full size-5 text-[10pt]"
+            aria-label="Reset pencarian"
             title="Reset pencarian"
+            class="flex items-center justify-center h-11 w-11 shrink-0 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:hover:bg-gray-800 dark:hover:text-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
-            ✕
+            <X class="size-4" />
           </button>
 
           <!-- Tombol Filter -->
           <button
-            class="-ml-[45px] px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-sm flex items-center gap-1 scale-95"
+            type="button"
             @click="filterOpen = true"
+            aria-label="Filter produk"
             title="Filter produk"
+            class="relative flex items-center justify-center h-11 w-11 shrink-0 mr-0.5 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-600 dark:text-gray-300 dark:hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             <SlidersHorizontal class="size-5" />
+            <span
+              v-if="hasActiveFilters"
+              class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-blue-500"
+              aria-hidden="true"
+            />
           </button>
         </div>
 
         <!-- Dashboard -->
         <Link
           :href="'/penjualan'"
-          class="ms-auto items-center py-1 flex justify-center text-gray-500 dark:text-gray-300 rounded-md"
+          aria-label="Riwayat penjualan"
+          title="Riwayat penjualan"
+          class="flex items-center justify-center h-11 w-11 shrink-0 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-white/70 hover:text-blue-600 dark:hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         >
-          <ScrollText class="size-5 hover:text-blue-500" />
+          <ScrollText class="size-5" />
         </Link>
       </div>
 
@@ -90,7 +108,7 @@
       <!-- Products -->
       <div
         v-if="products?.data?.length"
-        class="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-1.5 px-2"
+        class="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-1.5 px-2 pt-2"
       >
         <ProductTile
           v-for="p in products.data"
@@ -364,7 +382,7 @@ import { router, Link, usePage } from "@inertiajs/vue3";
 import ProductTile from "@/Components/ProductTile.vue";
 import CartSidebar from "@/Components/CartSidebar.vue";
 import CheckoutModal from "@/Components/CheckoutModal.vue";
-import { ShoppingBasket, ChevronsLeft, ChevronsRight, SlidersHorizontal, Sparkles, ScrollText, SearchX } from "lucide-vue-next";
+import { ShoppingBasket, ChevronsLeft, ChevronsRight, SlidersHorizontal, Sparkles, ScrollText, SearchX, Search, X } from "lucide-vue-next";
 import { Toaster, toast } from "vue-sonner";
 import "vue-sonner/style.css";
 

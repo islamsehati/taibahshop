@@ -214,12 +214,11 @@
 
       <!-- Tombol Kembali ke Atas -->
       <div
-        class="sticky bottom-10 xs:bottom-0 z-30 flex justify-start px-4 pointer-events-none transition-[bottom] duration-250"
-        :class="cartToastVisible ? 'max-sm:bottom-[calc(4.5rem+env(safe-area-inset-bottom))]!' : ''"
+        class="sticky bottom-10 xs:bottom-0 z-30 flex justify-start px-4 pointer-events-none"
       >
         <Transition name="scroll-top">
           <button
-            v-if="showScrollTop"
+            v-if="showScrollTop && !cartToastVisible"
             class="pointer-events-auto flex items-center justify-center size-12 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 active:scale-95 transition-colors"
             @click="scrollToTopSmooth"
             title="Kembali ke atas"
@@ -503,19 +502,13 @@ function onScroll() {
 }
 
 /* =========================
-   SCROLL PERSIST
+   SCROLL STATE
 ========================= */
-onBeforeUnmount(() => {
-  if (scrollContainer.value) {
-    localStorage.setItem("ordernow_scroll", scrollContainer.value.scrollTop);
-  }
-});
-
 onMounted(() => {
-  const saved = localStorage.getItem("ordernow_scroll");
-  if (scrollContainer.value && saved) {
-    scrollContainer.value.scrollTop = Number(saved);
-  }
+  // Posisi scroll saat kembali (back/forward) sudah diurus Inertia.
+  // Jangan pulihkan scroll manual dari localStorage, karena membuat
+  // halaman langsung turun setiap kali pertama dimuat.
+  localStorage.removeItem("ordernow_scroll");
   onScroll();
 });
 
